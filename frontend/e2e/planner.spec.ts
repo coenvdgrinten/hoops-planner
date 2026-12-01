@@ -731,12 +731,12 @@ test.describe("Planner", () => {
     await expect(badge).toBeVisible({ timeout: 10_000 });
     await expect(badge).toHaveText("+1");
 
-    // Mark the task as counting double → the badge updates to +2 and the
-    // chip shows a 2× marker (the panel refetches after the PATCH, so this
-    // also proves the value was persisted).
+    // Mark the task as counting double → the badge updates to +2× (base 1× ×
+    // 2) and the chip shows a 2× marker (the panel refetches after the PATCH,
+    // so this also proves the value was persisted).
     const multiplierSelect = panel.getByTestId("multiplier-select");
     await multiplierSelect.selectOption("2");
-    await expect(badge).toHaveText("+2", { timeout: 10_000 });
+    await expect(badge).toHaveText("+2×", { timeout: 10_000 });
     await expect(chip.getByText("2×")).toBeVisible();
   });
 });
