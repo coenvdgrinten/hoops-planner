@@ -675,9 +675,11 @@ test.describe("Planner", () => {
     await selectSeason(page);
 
     // The seed's team-A member with last name "Player" (first names carry
-    // random suffixes, so resolve the id through the API).
+    // random suffixes, so resolve the id + name through the API). Two seeded
+    // members share the last name "Player", so search by full name below.
     const players = await fetchAllPages<{
       id: number;
+      first_name: string;
       last_name: string;
       team: { name: string };
     }>(request, `${API}/players/`, token);
@@ -697,6 +699,10 @@ test.describe("Planner", () => {
     const panel = page.getByTestId("assignment-panel");
     await expect(panel).toBeVisible({ timeout: 10_000 });
 
+    // Filter the member list to this specific person (the suggested list is
+    // capped/tie-broken, so an arbitrary 0-task member may not render).
+    const searchBox = panel.getByLabel("Search member or team");
+    await searchBox.fill(`${bob!.first_name} ${bob!.last_name}`);
     const addBtn = panel.getByTestId(`add-candidate-${bob!.id}`);
     await expect(addBtn).toBeVisible({ timeout: 10_000 });
     await addBtn.click();
