@@ -265,6 +265,16 @@ class Task(models.Model):
         default=False,
         help_text="Whether this task needs a replacement assignment.",
     )
+    multiplier = models.DecimalField(
+        max_digits=3,
+        decimal_places=1,
+        default=1.0,
+        help_text=(
+            "Custom multiplier for how much this task counts toward a member's "
+            "effective task total (e.g. 2 for a task that counts double). "
+            "Combined with the away-day multiplier."
+        ),
+    )
 
     class Meta:
         ordering = ["task_type", "slot_number", "game"]
@@ -438,9 +448,7 @@ class GymReservation(models.Model):
         """Ensure end_time is after start_time."""
         super().clean()
         if self.start_time and self.end_time and self.end_time <= self.start_time:
-            raise ValidationError(
-                {"end_time": "End time must be after start time."}
-            )
+            raise ValidationError({"end_time": "End time must be after start time."})
 
     def __str__(self) -> str:
         return f"{self.date} {self.start_time:%H:%M}\u2013{self.end_time:%H:%M}"
@@ -450,8 +458,9 @@ class GymReservation(models.Model):
         """Total duration of this reservation block in minutes."""
         from datetime import timedelta
 
-        delta = timedelta(hours=self.end_time.hour, minutes=self.end_time.minute) - \
-                timedelta(hours=self.start_time.hour, minutes=self.start_time.minute)
+        delta = timedelta(
+            hours=self.end_time.hour, minutes=self.end_time.minute
+        ) - timedelta(hours=self.start_time.hour, minutes=self.start_time.minute)
         return int(delta.total_seconds() // 60)
 
 

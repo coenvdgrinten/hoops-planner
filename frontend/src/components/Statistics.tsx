@@ -120,7 +120,7 @@ export function Statistics({ season }: Props) {
                   <td>{entry.total_tasks}</td>
                   <td>
                     {entry.away_day_tasks > 0
-                      ? `${entry.away_day_bonus.toFixed(1)} (${entry.away_day_tasks}×2)`
+                      ? entry.away_day_bonus.toFixed(1)
                       : "—"}
                   </td>
                   <td>{entry.effective_tasks}</td>
@@ -134,7 +134,9 @@ export function Statistics({ season }: Props) {
       <p className={styles["stat-note"]}>
         Tasks on a day when none of the member's teams (including coached
         ones) plays count double (2×) toward the effective total, to
-        reward members who travel in just to help.
+        reward members who travel in just to help. A task can also carry a
+        custom multiplier (e.g. 2× for a last-minute favor), which scales
+        its count.
       </p>
     </div>
   );

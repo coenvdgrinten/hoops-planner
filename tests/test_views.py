@@ -296,9 +296,7 @@ class TestSeasonViewSet:
         assert response.status_code == 400
 
     def test_export_csv_non_integer_game_ids_rejected(self, api_client, season):
-        response = api_client.get(
-            f"/api/seasons/{season.id}/export_csv/?game_ids=abc"
-        )
+        response = api_client.get(f"/api/seasons/{season.id}/export_csv/?game_ids=abc")
         assert response.status_code == 400
 
     def test_export_csv_foreign_game_ids_rejected(self, api_client, season, team_x14):
@@ -620,6 +618,37 @@ class TestGameViewSet:
         data = response.json()
         assert data[0]["assignments"][0]["effective_value"] == 2
 
+    def test_tasks_with_assignments_exposes_task_multiplier(
+        self, api_client, player, season
+    ):
+        other_team = Team.objects.create(
+            name="Vido X14-2",
+            age_category=Team.AgeCategory.X14,
+        )
+        game = Game.objects.create(
+            season=season,
+            own_team=other_team,
+            opponent="Opponent",
+            game_type=Game.GameType.HOME,
+            date=dt.date(2025, 10, 1),
+            time=dt.time(14, 0),
+            court=Game.Court.COURT_1,
+        )
+        task = Task.objects.create(
+            game=game,
+            task_type=TaskType.SCORER,
+            slot_number=1,
+            multiplier=2.0,
+        )
+        TaskAssignment.objects.create(player=player, task=task)
+
+        response = api_client.get(f"/api/games/{game.id}/tasks_with_assignments/")
+        assert response.status_code == 200
+        data = response.json()
+        assert data[0]["multiplier"] == 2.0
+        # Away day (2x) composed with the task's 2x multiplier → 4.
+        assert data[0]["assignments"][0]["effective_value"] == 4
+
     def test_tasks_with_assignments_conflict_reason_null_when_valid(
         self, api_client, player, season
     ):
@@ -854,22 +883,37 @@ class TestTaskViewSet:
         assert [item["id"] for item in response.json()["results"]] == [task.id]
         assert response.json()["results"][0]["needs_replacement"] is True
         assert response.json()["results"][0]["optional"] is False
-        assert other_task.id not in [
-            item["id"] for item in response.json()["results"]
-        ]
+        assert other_task.id not in [item["id"] for item in response.json()["results"]]
 
     def test_rejects_invalid_replacement_filter(self, api_client):
         response = api_client.get("/api/tasks/?needs_replacement=sometimes")
         assert response.status_code == 400
+
+    def test_task_list_includes_multiplier(self, api_client, task):
+        response = api_client.get("/api/tasks/")
+        assert response.status_code == 200
+        item = next(t for t in response.json()["results"] if t["id"] == task.id)
+        assert item["multiplier"] == 1.0
+
+    def test_patch_updates_multiplier(self, api_client, task):
+        response = api_client.patch(f"/api/tasks/{task.id}/", {"multiplier": 2})
+        assert response.status_code == 200
+        assert response.json()["multiplier"] == 2.0
+        task.refresh_from_db()
+        assert float(task.multiplier) == 2.0
+
+    def test_patch_rejects_negative_multiplier(self, api_client, task):
+        response = api_client.patch(f"/api/tasks/{task.id}/", {"multiplier": -1})
+        assert response.status_code == 400
+        task.refresh_from_db()
+        assert float(task.multiplier) == 1.0
 
     def test_mark_needs_replacement_removes_current_assignment(
         self, api_client, task, player
     ):
         TaskAssignment.objects.create(task=task, player=player)
 
-        response = api_client.post(
-            f"/api/tasks/{task.id}/mark_needs_replacement/"
-        )
+        response = api_client.post(f"/api/tasks/{task.id}/mark_needs_replacement/")
 
         assert response.status_code == 200
         assert response.json()["needs_replacement"] is True
@@ -882,9 +926,7 @@ class TestTaskViewSet:
         )
         assert nested_response.status_code == 200
         nested_task = next(
-            item
-            for item in nested_response.json()
-            if item["id"] == task.id
+            item for item in nested_response.json() if item["id"] == task.id
         )
         assert nested_task["needs_replacement"] is True
         assert nested_task["assignments"] == []
@@ -893,9 +935,7 @@ class TestTaskViewSet:
         task.needs_replacement = True
         task.save(update_fields=["needs_replacement"])
 
-        response = api_client.post(
-            f"/api/tasks/{task.id}/clear_needs_replacement/"
-        )
+        response = api_client.post(f"/api/tasks/{task.id}/clear_needs_replacement/")
 
         assert response.status_code == 200
         assert response.json()["needs_replacement"] is False
@@ -1698,12 +1738,16 @@ class TestGymReservationViewSet:
     def test_list_filters_by_season(self, api_client, season):
         other = Season.objects.create(name="2024-2025")
         r1 = GymReservation.objects.create(
-            season=season, date=dt.date(2025, 10, 1),
-            start_time=dt.time(9, 0), end_time=dt.time(17, 0),
+            season=season,
+            date=dt.date(2025, 10, 1),
+            start_time=dt.time(9, 0),
+            end_time=dt.time(17, 0),
         )
         GymReservation.objects.create(
-            season=other, date=dt.date(2025, 10, 1),
-            start_time=dt.time(9, 0), end_time=dt.time(17, 0),
+            season=other,
+            date=dt.date(2025, 10, 1),
+            start_time=dt.time(9, 0),
+            end_time=dt.time(17, 0),
         )
         response = api_client.get(f"/api/reservations/?season={season.id}")
         assert response.status_code == 200
@@ -1771,8 +1815,10 @@ class TestGymReservationViewSet:
         from hoops_planner.core.models import GymReservation
 
         r = GymReservation.objects.create(
-            season=season, date=dt.date(2025, 10, 1),
-            start_time=dt.time(9, 0), end_time=dt.time(17, 0),
+            season=season,
+            date=dt.date(2025, 10, 1),
+            start_time=dt.time(9, 0),
+            end_time=dt.time(17, 0),
         )
         response = api_client.get(f"/api/reservations/{r.id}/")
         assert response.status_code == 200
@@ -1782,8 +1828,10 @@ class TestGymReservationViewSet:
         from hoops_planner.core.models import GymReservation
 
         r = GymReservation.objects.create(
-            season=season, date=dt.date(2025, 10, 1),
-            start_time=dt.time(9, 0), end_time=dt.time(17, 0),
+            season=season,
+            date=dt.date(2025, 10, 1),
+            start_time=dt.time(9, 0),
+            end_time=dt.time(17, 0),
         )
         response = api_client.patch(
             f"/api/reservations/{r.id}/",
@@ -1799,8 +1847,10 @@ class TestGymReservationViewSet:
         from hoops_planner.core.models import GymReservation
 
         r = GymReservation.objects.create(
-            season=season, date=dt.date(2025, 10, 1),
-            start_time=dt.time(9, 0), end_time=dt.time(17, 0),
+            season=season,
+            date=dt.date(2025, 10, 1),
+            start_time=dt.time(9, 0),
+            end_time=dt.time(17, 0),
         )
         response = api_client.patch(
             f"/api/reservations/{r.id}/",
@@ -1813,8 +1863,10 @@ class TestGymReservationViewSet:
         from hoops_planner.core.models import GymReservation
 
         r = GymReservation.objects.create(
-            season=season, date=dt.date(2025, 10, 1),
-            start_time=dt.time(9, 0), end_time=dt.time(17, 0),
+            season=season,
+            date=dt.date(2025, 10, 1),
+            start_time=dt.time(9, 0),
+            end_time=dt.time(17, 0),
         )
         response = api_client.delete(f"/api/reservations/{r.id}/")
         assert response.status_code == 204

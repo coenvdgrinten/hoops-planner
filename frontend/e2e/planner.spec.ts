@@ -663,4 +663,54 @@ test.describe("Planner", () => {
     await dialog.getByTestId("export-scope-first-half").check();
     await expect(dialog.getByTestId("full-season-stats-checkbox")).toHaveCount(0);
   });
+
+  test("applies a custom task multiplier to the effective count", async ({
+    request,
+    page,
+  }: {
+    request: APIRequestContext;
+    page: Page;
+  }) => {
+    await page.goto("/");
+    await selectSeason(page);
+
+    // The seed's team-A member with last name "Player" (first names carry
+    // random suffixes, so resolve the id through the API).
+    const players = await fetchAllPages<{
+      id: number;
+      last_name: string;
+      team: { name: string };
+    }>(request, `${API}/players/`, token);
+    const bob = players.find(
+      (p) => p.last_name === "Player" && p.team.name === teamA,
+    );
+    expect(bob, "seeded team-A member should exist").toBeTruthy();
+
+    // Team A's own scorer slot: their team plays that day, so the task
+    // counts single (+1).
+    const chip = gameCard(page, teamA)
+      .getByTestId(/^task-chip-\d+$/)
+      .filter({ hasText: "SCORER" })
+      .first();
+    await expect(chip).toBeVisible({ timeout: 10_000 });
+    await chip.click();
+    const panel = page.getByTestId("assignment-panel");
+    await expect(panel).toBeVisible({ timeout: 10_000 });
+
+    const addBtn = panel.getByTestId(`add-candidate-${bob!.id}`);
+    await expect(addBtn).toBeVisible({ timeout: 10_000 });
+    await addBtn.click();
+
+    const badge = panel.getByTestId(/^effective-value-\d+$/).first();
+    await expect(badge).toBeVisible({ timeout: 10_000 });
+    await expect(badge).toHaveText("+1");
+
+    // Mark the task as counting double → the badge updates to +2 and the
+    // chip shows a 2× marker (the panel refetches after the PATCH, so this
+    // also proves the value was persisted).
+    const multiplierSelect = panel.getByTestId("multiplier-select");
+    await multiplierSelect.selectOption("2");
+    await expect(badge).toHaveText("+2", { timeout: 10_000 });
+    await expect(chip.getByText("2×")).toBeVisible();
+  });
 });

@@ -107,6 +107,7 @@ class TaskSerializer(serializers.ModelSerializer):
         source="game",
         write_only=True,
     )
+    multiplier = serializers.FloatField(min_value=0)
 
     class Meta:
         model = Task
@@ -118,6 +119,7 @@ class TaskSerializer(serializers.ModelSerializer):
             "slot_number",
             "optional",
             "needs_replacement",
+            "multiplier",
         ]
         read_only_fields = ["needs_replacement"]
 
@@ -176,11 +178,12 @@ class TaskAssignmentSerializer(serializers.ModelSerializer):
             return True
         return any(t.id == own_team.id for t in obj.player.coached_teams.all())
 
-    def get_effective_value(self, obj: TaskAssignment) -> int:
+    def get_effective_value(self, obj: TaskAssignment) -> float:
         """How much this assignment counts toward the player's effective total.
 
-        2 when none of the player's teams has a game on the task's date
-        (away day), 1 otherwise — same rule as the season statistics.
+        The day-based factor (2 when none of the player's teams has a game on
+        the task's date, 1 otherwise — same rule as the season statistics)
+        multiplied by the task's custom ``multiplier``.
 
         When the caller precomputes ``effective_multiplier_map`` and passes it
         via context (the bulk endpoints do), that value is used to avoid a
@@ -188,10 +191,12 @@ class TaskAssignmentSerializer(serializers.ModelSerializer):
         """
         multiplier_map = self.context.get("effective_multiplier_map")
         if multiplier_map is not None:
-            return multiplier_map[obj.player_id][obj.task.game.date]
-        from hoops_planner.core.statistics import effective_multiplier_for
+            base = multiplier_map[obj.player_id][obj.task.game.date]
+        else:
+            from hoops_planner.core.statistics import effective_multiplier_for
 
-        return effective_multiplier_for(obj.player, obj.task.game.date)
+            base = effective_multiplier_for(obj.player, obj.task.game.date)
+        return float(base * obj.task.multiplier)
 
     def get_has_other_task_same_day(self, obj: TaskAssignment) -> bool:
         """True when the player holds another task on the game's date."""
@@ -295,6 +300,7 @@ class TaskWithAssignmentsSerializer(serializers.ModelSerializer):
         many=True,
         read_only=True,
     )
+    multiplier = serializers.FloatField(min_value=0)
 
     class Meta:
         model = Task
@@ -305,6 +311,7 @@ class TaskWithAssignmentsSerializer(serializers.ModelSerializer):
             "slot_number",
             "optional",
             "needs_replacement",
+            "multiplier",
             "assignments",
         ]
         read_only_fields = ["assigned_at"]
