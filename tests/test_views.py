@@ -902,11 +902,34 @@ class TestTaskViewSet:
         task.refresh_from_db()
         assert float(task.multiplier) == 2.0
 
-    def test_patch_rejects_negative_multiplier(self, api_client, task):
-        response = api_client.patch(f"/api/tasks/{task.id}/", {"multiplier": -1})
-        assert response.status_code == 400
+    def test_patch_rejects_out_of_range_multiplier(self, api_client, task):
+        for value in (-1, 0.5, 4, 999.9):
+            response = api_client.patch(
+                f"/api/tasks/{task.id}/", {"multiplier": value}
+            )
+            assert response.status_code == 400, value
         task.refresh_from_db()
         assert float(task.multiplier) == 1.0
+
+    def test_patch_fractional_multiplier_composes_into_effective_value(
+        self, api_client, task, player
+    ):
+        # The task fixture sits on another team's game (away day, base 2x),
+        # so a 1.5x task must count 3 toward the assignee.
+        TaskAssignment.objects.create(task=task, player=player)
+
+        response = api_client.patch(
+            f"/api/tasks/{task.id}/", {"multiplier": 1.5}
+        )
+        assert response.status_code == 200
+        assert response.json()["multiplier"] == 1.5
+
+        nested = api_client.get(
+            f"/api/games/{task.game_id}/tasks_with_assignments/"
+        )
+        entry = next(t for t in nested.json() if t["id"] == task.id)
+        assert entry["multiplier"] == 1.5
+        assert entry["assignments"][0]["effective_value"] == 3.0
 
     def test_mark_needs_replacement_removes_current_assignment(
         self, api_client, task, player

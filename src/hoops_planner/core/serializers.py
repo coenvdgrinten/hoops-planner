@@ -107,7 +107,9 @@ class TaskSerializer(serializers.ModelSerializer):
         source="game",
         write_only=True,
     )
-    multiplier = serializers.FloatField(min_value=0)
+    # Bounded to the range the UI offers so the API cannot store values
+    # the app cannot display.
+    multiplier = serializers.FloatField(min_value=1, max_value=3)
 
     class Meta:
         model = Task
@@ -300,7 +302,7 @@ class TaskWithAssignmentsSerializer(serializers.ModelSerializer):
         many=True,
         read_only=True,
     )
-    multiplier = serializers.FloatField(min_value=0)
+    multiplier = serializers.FloatField(min_value=1, max_value=3)
 
     class Meta:
         model = Task
