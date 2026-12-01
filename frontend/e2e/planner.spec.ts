@@ -671,26 +671,47 @@ test.describe("Planner", () => {
     request: APIRequestContext;
     page: Page;
   }) => {
+    // Self-contained scenario: two teams on the same date at DIFFERENT times,
+    // and one member on teamZA. Assigning that member to teamZB's scorer slot
+    // is eligible (not their own team, no same-time home game) and counts
+    // single because their own team plays that day.
+    const seasonName = uniqueName("Mult-");
     await page.goto("/");
-    await selectSeason(page);
+    await page.getByTestId("season-dropdown-toggle").click();
+    await page.getByText("＋ New season").click();
+    await page.getByLabel("New season name").fill(seasonName);
+    await page.getByRole("button", { name: "Create" }).click();
+    await expect(page.getByTestId("season-dropdown-value")).toHaveText(seasonName);
 
-    // The seed's team-A member with last name "Player" (first names carry
-    // random suffixes, so resolve the id + name through the API). Two seeded
-    // members share the last name "Player", so search by full name below.
-    const players = await fetchAllPages<{
-      id: number;
-      first_name: string;
-      last_name: string;
-      team: { name: string };
-    }>(request, `${API}/players/`, token);
-    const bob = players.find(
-      (p) => p.last_name === "Player" && p.team.name === teamA,
+    await page.getByRole("button", { name: "Import Schedule" }).click();
+    const modal = page.getByRole("dialog");
+    await expect(modal).toBeVisible();
+    await modal.getByLabel("Season name:").fill(seasonName);
+    const teamZA = uniqueName("ZA");
+    const teamZB = uniqueName("ZB");
+    await modal.locator("textarea").fill(
+      [
+        "date,time,court,home_team,away_team",
+        `2025-11-10,18:00,1,${teamZA},Rival Club`,
+        `2025-11-10,19:30,1,${teamZB},Rival Two`,
+      ].join("\n"),
     );
-    expect(bob, "seeded team-A member should exist").toBeTruthy();
+    await modal.getByRole("button", { name: "Import Schedule" }).click();
+    await expect(modal).not.toBeVisible();
 
-    // Team A's own scorer slot: their team plays that day, so the task
-    // counts single (+1).
-    const chip = gameCard(page, teamA)
+    const kimFirst = uniqueName("Kim");
+    const memRes = await request.post(`${API}/players/import_members/`, {
+      headers: { Authorization: `Token ${token}` },
+      data: {
+        csv_text: `first_name,last_name,team,is_coach,referee_certification\n${kimFirst},Keeper,${teamZA},False,F`,
+        upsert: true,
+      },
+    });
+    expect(memRes.status()).toBe(201);
+
+    const kimId = await findPlayerId(request, kimFirst, "Keeper");
+
+    const chip = gameCard(page, teamZB)
       .getByTestId(/^task-chip-\d+$/)
       .filter({ hasText: "SCORER" })
       .first();
@@ -699,11 +720,10 @@ test.describe("Planner", () => {
     const panel = page.getByTestId("assignment-panel");
     await expect(panel).toBeVisible({ timeout: 10_000 });
 
-    // Filter the member list to this specific person (the suggested list is
-    // capped/tie-broken, so an arbitrary 0-task member may not render).
+    // Kim's team plays on this date → the task counts single (+1).
     const searchBox = panel.getByLabel("Search member or team");
-    await searchBox.fill(`${bob!.first_name} ${bob!.last_name}`);
-    const addBtn = panel.getByTestId(`add-candidate-${bob!.id}`);
+    await searchBox.fill(`${kimFirst} Keeper`);
+    const addBtn = panel.getByTestId(`add-candidate-${kimId}`);
     await expect(addBtn).toBeVisible({ timeout: 10_000 });
     await addBtn.click();
 
