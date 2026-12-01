@@ -62,6 +62,34 @@
   box-shadow: 0 0 0 3px var(--focus-ring);
 }
 
+.multiplier-section {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px;
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+
+.multiplier-label {
+  font-size: 13px;
+  color: var(--color-text-secondary);
+}
+
+.multiplier-select {
+  padding: 6px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  font-size: 13px;
+  outline: none;
+  background: var(--color-surface);
+  transition: border-color 0.15s ease;
+}
+
+.multiplier-select:focus {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--focus-ring);
+}
+
 .panel-section {
   padding: 16px 20px;
   flex: 1;

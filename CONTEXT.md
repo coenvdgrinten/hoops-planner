@@ -15,6 +15,9 @@ _Avoid_: entry, booking
 **Replacement needed**:
 A task slot whose assigned player can no longer perform it and still needs a replacement. Marking it removes its current assignment; assigning a replacement clears the marker.
 
+**Multiplier**:
+The factor by which a task counts toward a member's effective task total. Every task has a custom multiplier (default 1) that composes with the day-based multiplier (1x when one of the member's teams plays that day, 2x otherwise).
+
 **Conflict**:
 An existing assignment that no longer satisfies the eligibility rules after a roster or schedule change (member changed team, away game added on the same day, home game added at the same time, double-booking, exemption, referee age or certification). Conflicts are detected on read, not prevented on write.
 _Avoid_: invalid entry, stale assignment, violation

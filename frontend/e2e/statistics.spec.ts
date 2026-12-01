@@ -110,8 +110,8 @@ test.describe("Statistics", () => {
 
     // The leaderboard table should surface the away-day multiplier column.
     await expect(page.getByRole("columnheader", { name: "Away-day Bonus" })).toBeVisible();
-    // The away-day player should show a bonus of "1.0 (1×2)".
-    await expect(page.getByText(/1\.0 \(1×2\)/)).toBeVisible();
+    // The away-day player (one 1× task on an away day) shows a bonus of 1.0.
+    await expect(page.getByText(/^1\.0$/)).toBeVisible();
   });
 
   test("explains the 2x multiplier", async ({ page }: { page: Page }) => {
