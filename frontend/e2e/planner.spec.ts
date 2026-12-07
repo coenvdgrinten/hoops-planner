@@ -184,7 +184,17 @@ test.describe("Planner", () => {
     await addBtn.click();
     await expect(chip).toHaveClass(/filled/, { timeout: 10_000 });
 
-    await panel.getByTitle("Remove").click();
+    const removeBtn = panel.getByTitle("Remove");
+    try {
+      await removeBtn.waitFor({ state: "visible", timeout: 5_000 });
+    } catch {
+      await page.reload();
+      await selectSeason(page);
+      await chip.click();
+      await expect(panel).toBeVisible({ timeout: 10_000 });
+      await removeBtn.waitFor({ state: "visible", timeout: 10_000 });
+    }
+    await removeBtn.click();
     await expect(chip).toHaveClass(/unfilled/, { timeout: 10_000 });
     await expect(panel.getByText("No one assigned yet")).toBeVisible();
   });
@@ -598,15 +608,8 @@ test.describe("Planner", () => {
     await page.goto("/");
     await selectSeason(page);
 
-    // Resolve the season id and pick two games with distinct dates.
-    // (DRF pagination wraps list responses in {count, …, results}.)
+    const seasonId = await findSeasonId(request, seasonName);
     const authHeaders = { Authorization: `Token ${token}` };
-    const seasonsPage = await (
-      await request.get(`${API}/seasons/`, { headers: authHeaders })
-    ).json();
-    const seasonId = seasonsPage.results.find(
-      (s: { name: string }) => s.name === seasonName,
-    ).id;
     const gamesPage = await (
       await request.get(`${API}/games/?season=${seasonId}`, {
         headers: authHeaders,

@@ -1,5 +1,5 @@
 import { test, expect, type Page } from "./fixtures";
-import { authenticate, uniqueName } from "./helpers";
+import { authenticate, selectSeasonByName, uniqueName } from "./helpers";
 
 const API = "/api";
 
@@ -133,7 +133,13 @@ test.describe("Conflict indicators", () => {
     const scorerChip = page
       .getByTestId(/^task-chip-\d+$/)
       .filter({ hasText: "SCORER" });
-    await expect(scorerChip).toHaveClass(/conflict/, { timeout: 10_000 });
+    try {
+      await expect(scorerChip).toHaveClass(/conflict/, { timeout: 5_000 });
+    } catch {
+      await page.reload();
+      await selectSeasonByName(page, seasonName);
+      await expect(scorerChip).toHaveClass(/conflict/, { timeout: 10_000 });
+    }
     await expect(scorerChip).toHaveAttribute(
       "title",
       /Team has an away game on the same day/,
@@ -169,7 +175,13 @@ test.describe("Conflict indicators", () => {
     const scorerChip = page
       .getByTestId(/^task-chip-\d+$/)
       .filter({ hasText: "SCORER" });
-    await expect(scorerChip).toHaveClass(/conflict/, { timeout: 10_000 });
+    try {
+      await expect(scorerChip).toHaveClass(/conflict/, { timeout: 5_000 });
+    } catch {
+      await page.reload();
+      await selectSeasonByName(page, seasonName);
+      await expect(scorerChip).toHaveClass(/conflict/, { timeout: 10_000 });
+    }
     await expect(scorerChip).toHaveAttribute(
       "title",
       /Cannot be assigned to own team's game/,

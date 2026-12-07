@@ -1,5 +1,5 @@
 import { test, expect, type Page } from "./fixtures";
-import { authenticate, fetchAllPages, uniqueName } from "./helpers";
+import { authenticate, fetchAllPages, selectSeasonByName, uniqueName } from "./helpers";
 
 const API = "/api";
 
@@ -59,8 +59,9 @@ test.describe("Statistics", () => {
       `${API}/seasons/`,
       token,
     );
-    // Select the season we just created (the DB may contain other seasons)
-    const seasonId = (seasons.find((s) => s.name === seasonName) ?? seasons[0]).id;
+    const ownSeason = seasons.find((s) => s.name === seasonName);
+    expect(ownSeason, `season ${seasonName} should exist`).toBeTruthy();
+    const seasonId = ownSeason.id;
     const gamesRes = await request.get(`${API}/games/?season=${seasonId}`, {
       headers: { Authorization: `Token ${token}` },
     });
@@ -100,8 +101,7 @@ test.describe("Statistics", () => {
 
   async function openStatistics(page: Page) {
     await page.goto("/");
-    await page.getByTestId("season-dropdown-toggle").click();
-    await page.getByTestId("season-dropdown-menu").getByText(seasonName, { exact: true }).click();
+    await selectSeasonByName(page, seasonName);
     await page.getByRole("navigation").getByRole("button", { name: "Statistics" }).click();
   }
 

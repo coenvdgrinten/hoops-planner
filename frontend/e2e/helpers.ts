@@ -118,6 +118,22 @@ export function uniqueName(base: string): string {
   return `${base}${stamp}${rand}`;
 }
 
+export async function selectSeasonByName(page: Page, name: string): Promise<void> {
+  const openAndClick = (timeout: number) =>
+    page
+      .getByTestId("season-dropdown-menu")
+      .getByRole("button", { name, exact: true })
+      .click({ timeout });
+  try {
+    await page.getByTestId("season-dropdown-toggle").click();
+    await openAndClick(5_000);
+  } catch {
+    await page.reload();
+    await page.getByTestId("season-dropdown-toggle").click();
+    await openAndClick(10_000);
+  }
+}
+
 /**
  * Fetch ALL items from a paginated list endpoint (page size is fixed at 100
  * server-side). Newly created records land at the END of the list, so reading
