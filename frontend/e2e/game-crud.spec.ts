@@ -1,13 +1,10 @@
 import { test, expect, type Page } from "./fixtures";
-import { authenticate, uniqueName } from "./helpers";
+import { authenticate, selectSeasonByName, uniqueName } from "./helpers";
 
 const API = "/api";
 
 async function selectSeason(page: Page, seasonName: string): Promise<void> {
-  await page.getByTestId("season-dropdown-toggle").click();
-  await page.getByTestId("season-dropdown-menu")
-    .getByText(seasonName, { exact: true })
-    .click();
+  await selectSeasonByName(page, seasonName);
 }
 
 /** Seed a season with one home game and a uniquely named team. */

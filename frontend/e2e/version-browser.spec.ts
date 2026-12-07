@@ -1,5 +1,5 @@
 import { test, expect } from "./fixtures";
-import { authenticate, uniqueName } from "./helpers";
+import { authenticate, selectSeasonByName, uniqueName } from "./helpers";
 
 const API = "/api";
 
@@ -35,11 +35,7 @@ test.describe("Version browser", () => {
   });
 
   async function selectSeason(page: import("@playwright/test").Page) {
-    await page.getByTestId("season-dropdown-toggle").click();
-    await page
-      .getByTestId("season-dropdown-menu")
-      .getByText(seasonName, { exact: true })
-      .click();
+    await selectSeasonByName(page, seasonName);
   }
 
   /** Save a snapshot via the CSV export dialog; returns the downloaded bytes. */

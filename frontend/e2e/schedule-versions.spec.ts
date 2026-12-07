@@ -1,6 +1,6 @@
 import { test, expect } from "./fixtures";
 import type { Page } from "@playwright/test";
-import { authenticate, uniqueName } from "./helpers";
+import { authenticate, selectSeasonByName, uniqueName } from "./helpers";
 
 const API = "/api";
 
@@ -36,11 +36,7 @@ test.describe("Schedule versions", () => {
   });
 
   async function selectSeason(page: Page) {
-    await page.getByTestId("season-dropdown-toggle").click();
-    await page
-      .getByTestId("season-dropdown-menu")
-      .getByText(seasonName, { exact: true })
-      .click();
+    await selectSeasonByName(page, seasonName);
   }
 
   /** Open the export dialog for the given format and check the snapshot box. */
