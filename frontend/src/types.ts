@@ -59,6 +59,7 @@ export interface Task {
   slot_number: number;
   optional: boolean;
   needs_replacement: boolean;
+  multiplier: number;
 }
 
 export interface TaskWithAssignments {
@@ -68,6 +69,7 @@ export interface TaskWithAssignments {
   slot_number: number;
   optional: boolean;
   needs_replacement: boolean;
+  multiplier: number;
   assignments: TaskAssignment[];
 }
 

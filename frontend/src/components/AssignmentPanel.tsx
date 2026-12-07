@@ -9,6 +9,7 @@ import {
   getTeamEligibility,
   getCandidateDetails,
   markTaskNeedsReplacement,
+  updateTask,
 } from "../api";
 import styles from "./AssignmentPanel.module.css";
 
@@ -175,6 +176,14 @@ export function AssignmentPanel({
     },
   });
 
+  const multiplierMutation = useMutation({
+    mutationFn: (multiplier: number) => updateTask(task!.id, { multiplier }),
+    onSuccess: () => invalidateTaskData(),
+    onError: (err) => {
+      setLastError(err instanceof Error ? err.message : "Could not update multiplier");
+    },
+  });
+
   const markNeedsReplacement = () => {
     if ((fetchedTask?.assignments.length ?? 0) > 0) {
       setShowReplacementConfirm(true);
@@ -261,6 +270,27 @@ export function AssignmentPanel({
         )}
       </div>
 
+      {/* Custom multiplier */}
+      <div className={styles["multiplier-section"]}>
+        <label className={styles["multiplier-label"]} htmlFor="multiplier-select">
+          Counts
+        </label>
+        <select
+          id="multiplier-select"
+          data-testid="multiplier-select"
+          className={styles["multiplier-select"]}
+          value={fetchedTask?.multiplier ?? 1}
+          disabled={multiplierMutation.isPending}
+          onChange={(e) => multiplierMutation.mutate(Number(e.target.value))}
+          title="How many times this task counts toward the member's effective total"
+        >
+          <option value={1}>1×</option>
+          <option value={1.5}>1.5×</option>
+          <option value={2}>2×</option>
+          <option value={3}>3×</option>
+        </select>
+      </div>
+
       {/* Search */}
       <div className={styles["panel-search"]}>
         <input
@@ -306,11 +336,7 @@ export function AssignmentPanel({
                     className={`${styles["effective-badge"]} ${
                       a.effective_value > 1 ? styles["effective-away"] : ""
                     }`}
-                    title={
-                      a.effective_value > 1
-                        ? `Counts double toward ${a.player.full_name}'s effective total (away day)`
-                        : `Counts once toward ${a.player.full_name}'s effective total`
-                    }
+                    title={`Counts ${a.effective_value}× toward ${a.player.full_name}'s effective total`}
                   >
                     +{a.effective_value}
                     {a.effective_value > 1 && "×"}

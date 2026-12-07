@@ -486,6 +486,16 @@ export function clearTaskNeedsReplacement(taskId: number) {
   });
 }
 
+export function updateTask(
+  taskId: number,
+  data: Partial<{ multiplier: number }>,
+) {
+  return request<Task>(`/tasks/${taskId}/`, {
+    method: "PATCH",
+    body: JSON.stringify(data),
+  });
+}
+
 export function getTasksWithAssignments(game: number) {
   return request<TaskWithAssignments[]>(`/games/${game}/tasks_with_assignments/`);
 }

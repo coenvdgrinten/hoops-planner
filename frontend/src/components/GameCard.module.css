@@ -330,3 +330,15 @@
   padding: 1px 4px;
   vertical-align: middle;
 }
+
+.chip-multiplier {
+  display: inline-block;
+  margin-right: 4px;
+  font-size: 9px;
+  font-weight: 700;
+  color: var(--color-primary);
+  background: var(--color-primary-bg, rgba(59, 130, 246, 0.12));
+  border-radius: 3px;
+  padding: 1px 4px;
+  vertical-align: middle;
+}
