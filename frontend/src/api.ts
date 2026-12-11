@@ -7,6 +7,7 @@ import type {
   GymReservation,
   LeaderboardEntry,
   Player,
+  ScheduleCompareResponse,
   Season,
   SeasonStats,
   SeasonVersionsResponse,
@@ -265,6 +266,20 @@ async function downloadSeasonExport(
 /** List a season's saved schedule versions, newest first (issue #6). */
 export function getSeasonVersions(seasonId: number) {
   return request<SeasonVersionsResponse>(`/seasons/${seasonId}/versions/`);
+}
+
+/** Compare two schedule states (saved versions and/or the live schedule) and
+ * return a per-member change list (issue #7). Read-only. `from` is the
+ * baseline, `to` the target; each is "live" or "v<number>". */
+export function compareSeasonVersions(
+  seasonId: number,
+  from: string,
+  to: string,
+) {
+  return request<ScheduleCompareResponse>(
+    `/seasons/${seasonId}/versions/compare/`,
+    { method: "POST", body: JSON.stringify({ from, to }) },
+  );
 }
 
 /** Download the exact stored artifact of a schedule version (triggers a

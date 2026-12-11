@@ -36,8 +36,10 @@ from hoops_planner.core.models import (
     Team,
 )
 from hoops_planner.core.pdf_export import export_schedule_pdf
+from hoops_planner.core.schedule_diff import diff_schedules
 from hoops_planner.core.schedule_versions import (
     SaveVersionResult,
+    build_payload,
     is_current,
     save_version,
 )
@@ -72,6 +74,25 @@ def _maybe_save_version(
     return save_version(
         season, note, artifact=artifact, artifact_format=artifact_format
     )
+
+
+def _resolve_version_payload(season: Season, ref) -> dict:
+    """Resolve a compare reference to a canonical schedule payload.
+
+    ``"live"`` yields a freshly built payload of the current schedule; ``"vN"``
+    yields the stored payload of saved version N. Anything else is rejected.
+    """
+    if ref == "live":
+        return build_payload(season)
+    if isinstance(ref, str) and ref.startswith("v") and ref[1:].isdigit():
+        number = int(ref[1:])
+        try:
+            return season.versions.get(number=number).payload
+        except ScheduleVersion.DoesNotExist:
+            raise ValidationError(
+                {"detail": f"Schedule version v{number} not found."}
+            ) from None
+    raise ValidationError({"detail": f"Invalid version reference: {ref!r}."})
 
 
 def _parse_export_scope(
@@ -298,6 +319,28 @@ class SeasonViewSet(viewsets.ModelViewSet):
                 ],
             }
         )
+
+    @action(detail=True, methods=["post"], url_path="versions/compare")
+    def compare_versions(self, request, pk=None):
+        """Compare two schedule states and return a per-member change list.
+
+        Body: ``{"from": "v3" | "live", "to": "v4" | "live"}``. ``from`` is the
+        baseline (older) state and ``to`` the target (newer) state; "added" is
+        what appears in ``to`` but not ``from``, "removed" the reverse. Read-
+        only — nothing is modified. See :mod:`core.schedule_diff` for the rules.
+        """
+        season = self.get_object()
+        body = request.data or {}
+        from_ref = body.get("from")
+        to_ref = body.get("to")
+        if from_ref is None or to_ref is None:
+            return Response(
+                {"detail": "Both 'from' and 'to' are required."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        old_payload = _resolve_version_payload(season, from_ref)
+        new_payload = _resolve_version_payload(season, to_ref)
+        return Response(diff_schedules(old_payload, new_payload))
 
     @action(
         detail=True,

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { getSeasonVersions, downloadVersionArtifact } from "../api";
 import { useToastContext } from "./ToastContext";
+import { VersionCompare } from "./VersionCompare";
 import styles from "./Planner.module.css";
 
 interface Props {
@@ -12,6 +13,7 @@ interface Props {
 export function VersionsPanel({ seasonId, seasonName }: Props) {
   const { addToast } = useToastContext();
   const [selectedVersion, setSelectedVersion] = useState<number | null>(null);
+  const [compareMode, setCompareMode] = useState(false);
 
   // staleTime: 0 — the list carries a live-schedule freshness line, so it must
   // refetch every time the tab is (re-)entered; the global 10s staleTime would
@@ -50,8 +52,32 @@ export function VersionsPanel({ seasonId, seasonName }: Props) {
           Use the "save a schedule version" checkbox in the export dialog
           when you distribute a PDF or CSV.
         </div>
+      ) : compareMode ? (
+        <>
+          <div className={styles["versions-toolbar"]}>
+            <button
+              type="button"
+              className="btn-secondary"
+              data-testid="compare-back"
+              onClick={() => setCompareMode(false)}
+            >
+              ← Back to versions
+            </button>
+          </div>
+          <VersionCompare seasonId={seasonId} versions={versions} />
+        </>
       ) : (
         <>
+          <div className={styles["versions-toolbar"]}>
+            <button
+              type="button"
+              className="btn-primary"
+              data-testid="compare-open"
+              onClick={() => setCompareMode(true)}
+            >
+              Compare versions
+            </button>
+          </div>
           {versions[0] && (
             <p
               className={styles["versions-freshness"]}
