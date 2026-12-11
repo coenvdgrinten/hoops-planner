@@ -177,6 +177,47 @@ export interface SeasonVersionsResponse {
   versions: ScheduleVersionSummary[];
 }
 
+/** One task as it appears in a version-compare change entry (issue #7). */
+export interface CompareTaskView {
+  task_type: string;
+  slot_number: number;
+  date: string;
+  time: string;
+  court: string;
+  location: string;
+  opponent: string;
+  own_team: string;
+  half: string;
+  game_type: string;
+}
+
+/** A "moved" entry: the same task slot whose game details changed. */
+export interface CompareMovedEntry {
+  old: CompareTaskView;
+  new: CompareTaskView;
+}
+
+/** Per-member change list from comparing two schedule states (issue #7). */
+export interface CompareMember {
+  player_id: number;
+  player_name: string;
+  team_id: number | null;
+  team_name: string | null;
+  added: CompareTaskView[];
+  removed: CompareTaskView[];
+  moved: CompareMovedEntry[];
+}
+
+export interface ScheduleCompareResponse {
+  members: CompareMember[];
+  summary: {
+    members: number;
+    added: number;
+    removed: number;
+    moved: number;
+  };
+}
+
 export interface GymReservation {
   id: number;
   season: number;
