@@ -414,7 +414,18 @@ class ScheduleVersion(models.Model):
 
 
 class GymReservation(models.Model):
-    """A reserved time block at the gym for a season."""
+    """A reserved time block at the gym for a season.
+
+    ``court`` scopes the booking to a single court, or is left blank to reserve
+    the whole gym (every court). This lets clubs book just half the facility to
+    save costs; the coverage engine checks each home game against the specific
+    court it is scheduled on.
+    """
+
+    class CourtScope(models.TextChoices):
+        WHOLE = "", "Whole gym"
+        COURT_1 = "1", "Court 1"
+        COURT_2 = "2", "Court 2"
 
     season = models.ForeignKey(
         Season,
@@ -424,6 +435,13 @@ class GymReservation(models.Model):
     date = models.DateField()
     start_time = models.TimeField()
     end_time = models.TimeField()
+    court = models.CharField(
+        max_length=1,
+        choices=CourtScope.choices,
+        blank=True,
+        default="",
+        help_text="Which part of the gym is reserved. Blank = whole gym (all courts).",
+    )
     note = models.CharField(
         max_length=200,
         blank=True,

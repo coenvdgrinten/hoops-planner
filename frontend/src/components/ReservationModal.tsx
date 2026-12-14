@@ -12,6 +12,11 @@ interface Props {
   onSuccess: () => void;
 }
 
+/** Convert an API time string ("HH:MM:SS") to the <input type="time"> format. */
+function toInputTime(apiTime?: string): string {
+  return apiTime?.slice(0, 5) ?? "";
+}
+
 export function ReservationModal({
   reservation,
   seasonId,
@@ -22,14 +27,17 @@ export function ReservationModal({
   const queryClient = useQueryClient();
   const isCreateMode = !reservation;
 
+  // --- Form state ---
   const [date, setDate] = useState(reservation?.date || defaultDate || "");
-  // The API returns "HH:MM:SS"; <input type="time"> prefers "HH:MM".
-  const [startTime, setStartTime] = useState(reservation?.start_time?.slice(0, 5) || "09:00");
-  const [endTime, setEndTime] = useState(reservation?.end_time?.slice(0, 5) || "17:00");
+  const [startTime, setStartTime] = useState(toInputTime(reservation?.start_time) || "09:00");
+  const [endTime, setEndTime] = useState(toInputTime(reservation?.end_time) || "17:00");
+  // "" = whole gym (all courts); "1" / "2" = a single court.
+  const [court, setCourt] = useState(reservation?.court ?? "");
   const [note, setNote] = useState(reservation?.note || "");
   const [error, setError] = useState<string | null>(null);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
 
+  // --- Escape key ---
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
@@ -38,51 +46,38 @@ export function ReservationModal({
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [onClose]);
 
-  const invalidate = () => {
+  // --- Shared mutation callbacks ---
+  const invalidateAndClose = () => {
     queryClient.invalidateQueries({ queryKey: ["reservations"] });
     queryClient.invalidateQueries({ queryKey: ["gym-coverage"] });
+    onSuccess();
   };
 
+  const fail = (fallback: string) => (err: unknown) =>
+    setError(err instanceof Error ? err.message : fallback);
+
+  // --- Mutations ---
+  const formData = { date, start_time: startTime, end_time: endTime, court, note };
+
   const createMutation = useMutation({
-    mutationFn: () =>
-      createReservation({
-        season: seasonId,
-        date,
-        start_time: startTime,
-        end_time: endTime,
-        note,
-      }),
-    onSuccess: () => {
-      invalidate();
-      onSuccess();
-    },
-    onError: (err) => setError(err instanceof Error ? err.message : "Create failed"),
+    mutationFn: () => createReservation({ season: seasonId, ...formData }),
+    onSuccess: invalidateAndClose,
+    onError: fail("Create failed"),
   });
 
   const updateMutation = useMutation({
-    mutationFn: () =>
-      updateReservation(reservation!.id, {
-        date,
-        start_time: startTime,
-        end_time: endTime,
-        note,
-      }),
-    onSuccess: () => {
-      invalidate();
-      onSuccess();
-    },
-    onError: (err) => setError(err instanceof Error ? err.message : "Update failed"),
+    mutationFn: () => updateReservation(reservation!.id, formData),
+    onSuccess: invalidateAndClose,
+    onError: fail("Update failed"),
   });
 
   const deleteMutation = useMutation({
     mutationFn: () => deleteReservation(reservation!.id),
-    onSuccess: () => {
-      invalidate();
-      onSuccess();
-    },
-    onError: (err) => setError(err instanceof Error ? err.message : "Delete failed"),
+    onSuccess: invalidateAndClose,
+    onError: fail("Delete failed"),
   });
 
+  // --- Submit ---
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
@@ -94,11 +89,7 @@ export function ReservationModal({
       setError("End time must be after start time.");
       return;
     }
-    if (isCreateMode) {
-      createMutation.mutate();
-    } else {
-      updateMutation.mutate();
-    }
+    (isCreateMode ? createMutation : updateMutation).mutate();
   };
 
   const pending =
@@ -138,6 +129,18 @@ export function ReservationModal({
               onChange={(e) => setEndTime(e.target.value)}
               required
             />
+          </div>
+          <div className={styles["form-row"]}>
+            <label htmlFor="res-court">Gym area</label>
+            <select
+              id="res-court"
+              value={court}
+              onChange={(e) => setCourt(e.target.value)}
+            >
+              <option value="">Whole gym (both courts)</option>
+              <option value="1">Court 1 only</option>
+              <option value="2">Court 2 only</option>
+            </select>
           </div>
           <div className={styles["form-row"]}>
             <label htmlFor="res-note">Note (optional)</label>

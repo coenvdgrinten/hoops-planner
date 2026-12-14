@@ -638,6 +638,123 @@ class TestGymCoverageSurplusEdges:
         assert result["surplus"][1]["end"] == "20:00"
         assert result["surplus"][1]["minutes"] == 270
 
+
+@pytest.mark.django_db
+class TestGymCoverageCourts:
+    """Court-aware coverage: a home game is covered only by a reservation
+    scoped to its own court; a whole-gym booking (court="") covers every court."""
+
+    def _home(self, season, team, time, court, date=dt.date(2025, 10, 1)):
+        return Game.objects.create(
+            season=season,
+            own_team=team,
+            opponent="Opp",
+            game_type=Game.GameType.HOME,
+            date=date,
+            time=time,
+            court=court,
+        )
+
+    def test_court1_reservation_covers_only_court1_game(self, season, team):
+        self._home(season, team, dt.time(14, 0), "1")
+        GymReservation.objects.create(
+            season=season, date=dt.date(2025, 10, 1),
+            start_time=dt.time(13, 30), end_time=dt.time(15, 45), court="1",
+        )
+        result = get_gym_coverage(season)
+        assert result["covered_games"] == 1
+        assert result["uncovered_games"] == []
+
+    def test_court1_reservation_does_not_cover_court2_game(self, season, team):
+        g2 = self._home(season, team, dt.time(14, 0), "2")
+        GymReservation.objects.create(
+            season=season, date=dt.date(2025, 10, 1),
+            start_time=dt.time(13, 30), end_time=dt.time(15, 45), court="1",
+        )
+        result = get_gym_coverage(season)
+        assert result["covered_games"] == 0
+        assert len(result["uncovered_games"]) == 1
+        assert result["uncovered_games"][0]["game_id"] == g2.id
+        assert result["uncovered_games"][0]["court"] == "2"
+
+    def test_whole_gym_reservation_covers_both_courts(self, season, team):
+        self._home(season, team, dt.time(14, 0), "1")
+        self._home(season, team, dt.time(14, 0), "2")
+        GymReservation.objects.create(
+            season=season, date=dt.date(2025, 10, 1),
+            start_time=dt.time(9, 0), end_time=dt.time(20, 0), court="",
+        )
+        result = get_gym_coverage(season)
+        assert result["total_home_games"] == 2
+        assert result["covered_games"] == 2
+
+    def test_simultaneous_games_half_gym_leaves_one_uncovered(self, season, team):
+        # Two games at the same time on different courts; only Court 1 booked.
+        g1 = self._home(season, team, dt.time(14, 0), "1")
+        g2 = self._home(season, team, dt.time(14, 0), "2")
+        GymReservation.objects.create(
+            season=season, date=dt.date(2025, 10, 1),
+            start_time=dt.time(13, 30), end_time=dt.time(15, 45), court="1",
+        )
+        result = get_gym_coverage(season)
+        assert result["covered_games"] == 1
+        assert {g["game_id"] for g in result["uncovered_games"]} == {g2.id}
+
+    def test_two_half_court_reservations_cover_both(self, season, team):
+        self._home(season, team, dt.time(14, 0), "1")
+        self._home(season, team, dt.time(14, 0), "2")
+        GymReservation.objects.create(
+            season=season, date=dt.date(2025, 10, 1),
+            start_time=dt.time(13, 30), end_time=dt.time(15, 45), court="1",
+        )
+        GymReservation.objects.create(
+            season=season, date=dt.date(2025, 10, 1),
+            start_time=dt.time(13, 30), end_time=dt.time(15, 45), court="2",
+        )
+        result = get_gym_coverage(season)
+        assert result["covered_games"] == 2
+
+    def test_uncovered_entry_includes_court(self, season, team):
+        self._home(season, team, dt.time(14, 0), "2")
+        result = get_gym_coverage(season)
+        assert result["uncovered_games"][0]["court"] == "2"
+
+    def test_surplus_tagged_with_reservation_court(self, season):
+        GymReservation.objects.create(
+            season=season, date=dt.date(2025, 10, 1),
+            start_time=dt.time(9, 0), end_time=dt.time(17, 0), court="2",
+        )
+        result = get_gym_coverage(season)
+        assert len(result["surplus"]) == 1
+        assert result["surplus"][0]["court"] == "2"
+        assert result["surplus"][0]["minutes"] == 480
+
+    def test_half_court_surplus_ignores_other_court_games(self, season, team):
+        # A Court-1-only reservation; an overlapping Court-2 game must NOT
+        # reduce Court 1's surplus.
+        self._home(season, team, dt.time(14, 0), "2")
+        GymReservation.objects.create(
+            season=season, date=dt.date(2025, 10, 1),
+            start_time=dt.time(9, 0), end_time=dt.time(17, 0), court="1",
+        )
+        result = get_gym_coverage(season)
+        c1 = [s for s in result["surplus"] if s["court"] == "1"]
+        assert len(c1) == 1
+        assert c1[0]["minutes"] == 480
+
+    def test_half_court_surplus_reduced_by_same_court_game(self, season, team):
+        # A Court-1 reservation with a Court-1 game inside it.
+        self._home(season, team, dt.time(14, 0), "1")
+        GymReservation.objects.create(
+            season=season, date=dt.date(2025, 10, 1),
+            start_time=dt.time(9, 0), end_time=dt.time(17, 0), court="1",
+        )
+        result = get_gym_coverage(season)
+        c1 = [s for s in result["surplus"] if s["court"] == "1"]
+        # Game window 13:30-15:45 splits the block into two gaps.
+        assert len(c1) == 2
+        assert sorted(s["start"] for s in c1) == ["09:00", "15:45"]
+
     def test_away_game_does_not_shrink_surplus(self, season, team):
         Game.objects.create(
             season=season, own_team=team, opponent="Quickpoint",
