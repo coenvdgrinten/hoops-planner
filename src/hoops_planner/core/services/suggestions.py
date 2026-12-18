@@ -23,7 +23,6 @@ from typing import Any
 
 from django.db.models import Count
 
-from hoops_planner.core.eligibility import evaluate_player_eligibility_batched
 from hoops_planner.core.models import (
     Game,
     Player,
@@ -31,6 +30,9 @@ from hoops_planner.core.models import (
     TaskAssignment,
     TaskType,
     Team,
+)
+from hoops_planner.core.services.eligibility import (
+    evaluate_player_eligibility_batched,
 )
 
 # Team ordering for display (oldest to youngest), matching the MemberView.

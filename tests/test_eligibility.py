@@ -4,11 +4,6 @@ import datetime as dt
 
 import pytest
 
-from hoops_planner.core.eligibility import (
-    get_eligible_players,
-    get_eligible_players_with_indicator,
-    is_eligible,
-)
 from hoops_planner.core.models import (
     Game,
     Player,
@@ -17,6 +12,11 @@ from hoops_planner.core.models import (
     TaskAssignment,
     TaskType,
     Team,
+)
+from hoops_planner.core.services.eligibility import (
+    get_eligible_players,
+    get_eligible_players_with_indicator,
+    is_eligible,
 )
 
 
@@ -568,7 +568,7 @@ class TestParentResponsible:
 class TestCoachConsistency:
     def test_indicator_includes_coaches_like_get_eligible_players(self, coach, task):
         """The indicator list and get_eligible_players must be consistent."""
-        from hoops_planner.core.eligibility import get_eligible_players
+        from hoops_planner.core.services.eligibility import get_eligible_players
 
         indicator_players = {p.id for p, _ in get_eligible_players_with_indicator(task)}
         eligible_players = {p.id for p in get_eligible_players(task)}
@@ -705,7 +705,7 @@ class TestConflictingAssignments:
 
     def test_no_conflicts_when_schedule_is_valid(self, season):
         """A valid schedule should have no conflicting assignments."""
-        from hoops_planner.core.eligibility import find_conflicting_assignments
+        from hoops_planner.core.services.eligibility import find_conflicting_assignments
 
         team_a = Team.objects.create(
             name="Vido X14-1",
@@ -742,7 +742,7 @@ class TestConflictingAssignments:
 
     def test_conflict_when_away_game_added_same_day(self, season):
         """Adding an away game on the same day invalidates existing assignments."""
-        from hoops_planner.core.eligibility import find_conflicting_assignments
+        from hoops_planner.core.services.eligibility import find_conflicting_assignments
 
         team_a = Team.objects.create(
             name="Vido X14-1",
@@ -799,7 +799,7 @@ class TestConflictingAssignments:
 
     def test_conflict_when_home_game_added_same_time(self, season):
         """Adding a home game at the same time invalidates existing assignments."""
-        from hoops_planner.core.eligibility import find_conflicting_assignments
+        from hoops_planner.core.services.eligibility import find_conflicting_assignments
 
         team_a = Team.objects.create(
             name="Vido X14-1",
@@ -849,7 +849,7 @@ class TestConflictingAssignments:
 
     def test_multiple_conflicts_detected(self, season):
         """Multiple conflicting assignments should all be reported."""
-        from hoops_planner.core.eligibility import find_conflicting_assignments
+        from hoops_planner.core.services.eligibility import find_conflicting_assignments
 
         team_a = Team.objects.create(
             name="Vido X14-1",
@@ -910,7 +910,7 @@ class TestConflictingAssignments:
 
     def test_exempt_players_not_conflicting(self, season):
         """Exempt players should not appear as conflicting."""
-        from hoops_planner.core.eligibility import find_conflicting_assignments
+        from hoops_planner.core.services.eligibility import find_conflicting_assignments
 
         team_a = Team.objects.create(
             name="Vido X14-1",
@@ -961,7 +961,9 @@ class TestConflictingAssignments:
 
     def test_coached_team_away_game_conflict(self, season):
         """A coach's assignment should conflict when a coached team has an away game."""
-        from hoops_planner.core.eligibility import find_conflicting_assignments
+        from hoops_planner.core.services.eligibility import (
+            find_conflicting_assignments,
+        )
 
         team_a = Team.objects.create(
             name="Vido X14-1",
@@ -1019,7 +1021,7 @@ class TestConflictingAssignments:
 
     def test_conflict_scoped_to_season(self, season):
         """Conflicts should only be detected within the specified season."""
-        from hoops_planner.core.eligibility import find_conflicting_assignments
+        from hoops_planner.core.services.eligibility import find_conflicting_assignments
 
         team_a = Team.objects.create(
             name="Vido X14-1",

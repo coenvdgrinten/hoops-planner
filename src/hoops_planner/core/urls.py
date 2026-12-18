@@ -4,20 +4,17 @@ from django.urls import path
 from rest_framework.routers import DefaultRouter
 
 from hoops_planner.core import auth_views
-from hoops_planner.core.views import (
-    AvailabilityViewSet,
-    GameViewSet,
-    GymReservationViewSet,
-    PlayerViewSet,
-    SeasonViewSet,
-    SettingsViewSet,
-    TaskAssignmentViewSet,
-    TaskViewSet,
-    TeamViewSet,
-    game_ics,
-    seed,
-    site_config,
-)
+from hoops_planner.core.views.assignments import TaskAssignmentViewSet
+from hoops_planner.core.views.availability import AvailabilityViewSet
+from hoops_planner.core.views.calendar import game_ics
+from hoops_planner.core.views.games import GameViewSet
+from hoops_planner.core.views.gym_reservations import GymReservationViewSet
+from hoops_planner.core.views.players import PlayerViewSet
+from hoops_planner.core.views.seasons import SeasonViewSet
+from hoops_planner.core.views.seed import seed
+from hoops_planner.core.views.site_config import site_config
+from hoops_planner.core.views.tasks import TaskViewSet
+from hoops_planner.core.views.teams import SettingsViewSet, TeamViewSet
 
 router = DefaultRouter()
 router.register(r"seasons", SeasonViewSet)

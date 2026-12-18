@@ -4,6 +4,7 @@ import datetime as dt
 
 import pytest
 
+from hoops_planner.core.exports.pdf_export import _build_html, export_schedule_pdf
 from hoops_planner.core.models import (
     Game,
     Player,
@@ -12,7 +13,6 @@ from hoops_planner.core.models import (
     TaskType,
     Team,
 )
-from hoops_planner.core.pdf_export import _build_html, export_schedule_pdf
 
 
 @pytest.mark.django_db
@@ -463,9 +463,7 @@ class TestExportScope:
     def test_build_html_title_indicates_scope(self, season, team_x14, player):
         g1, _ = self._make_one_game_per_half(season, team_x14, player)
 
-        assert "Task Schedule — 2025-2026 (First Half)" in _build_html(
-            season, half="1"
-        )
+        assert "Task Schedule — 2025-2026 (First Half)" in _build_html(season, half="1")
         assert "Task Schedule — 2025-2026 (Second Half)" in _build_html(
             season, half="2"
         )
@@ -502,9 +500,7 @@ class TestExportScope:
         ]
         assert unscoped_rows
 
-    def test_player_summary_eff_identical_across_scopes(
-        self, season, team_x14, player
-    ):
+    def test_player_summary_eff_identical_across_scopes(self, season, team_x14, player):
         """Eff. figures are identical whether or not the scope filter is
         applied (the 2× multiplier depends only on same-date games)."""
         # Own-team-date game in half 1 → eff 1.

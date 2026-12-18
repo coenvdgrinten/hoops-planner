@@ -16,7 +16,7 @@ from hoops_planner.core.models import (
     TaskAssignment,
     TaskType,
 )
-from hoops_planner.core.schedule_versions import (
+from hoops_planner.core.services.schedule_versions import (
     build_payload,
     content_hash,
     save_version,
@@ -87,9 +87,7 @@ class TestBuildPayload:
         # A change that only flips a task's multiplier must produce a
         # different payload (and thus a new version), not dedupe away.
         game = _make_game(season, team_x14)
-        task = Task.objects.create(
-            game=game, task_type=TaskType.SCORER, slot_number=1
-        )
+        task = Task.objects.create(game=game, task_type=TaskType.SCORER, slot_number=1)
         TaskAssignment.objects.create(task=task, player=player)
 
         first = build_payload(season)
@@ -192,9 +190,9 @@ class TestSaveVersion:
         assert result.saved is True
         assert result.version_number == 2
         numbers = list(
-            ScheduleVersion.objects.filter(season=season).order_by("number").values_list(
-                "number", flat=True
-            )
+            ScheduleVersion.objects.filter(season=season)
+            .order_by("number")
+            .values_list("number", flat=True)
         )
         assert numbers == [1, 2]
 
@@ -324,9 +322,7 @@ class TestArtifactStorage:
 class TestVersionsListEndpoint:
     """GET /seasons/{id}/versions/ — list + freshness (issue #6)."""
 
-    def test_empty_season_has_no_versions_and_null_freshness(
-        self, api_client, season
-    ):
+    def test_empty_season_has_no_versions_and_null_freshness(self, api_client, season):
         response = api_client.get(f"/api/seasons/{season.id}/versions/")
         assert response.status_code == 200
         data = response.json()
@@ -334,10 +330,14 @@ class TestVersionsListEndpoint:
         assert data["live_matches"] is None
 
     def test_lists_versions_newest_first(self, api_client, season, team_x14):
-        api_client.get(f"/api/seasons/{season.id}/export_csv/?save_version=1&note=first")
+        api_client.get(
+            f"/api/seasons/{season.id}/export_csv/?save_version=1&note=first"
+        )
         game = _make_game(season, team_x14)
         Task.objects.create(game=game, task_type=TaskType.SCORER, slot_number=1)
-        api_client.get(f"/api/seasons/{season.id}/export_csv/?save_version=1&note=second")
+        api_client.get(
+            f"/api/seasons/{season.id}/export_csv/?save_version=1&note=second"
+        )
 
         data = api_client.get(f"/api/seasons/{season.id}/versions/").json()
         assert [v["number"] for v in data["versions"]] == [2, 1]
@@ -359,9 +359,7 @@ class TestVersionsListEndpoint:
         data = api_client.get(f"/api/seasons/{season.id}/versions/").json()
         assert data["live_matches"] is False
 
-    def test_versions_are_scoped_to_their_season(
-        self, api_client, season, team_x14
-    ):
+    def test_versions_are_scoped_to_their_season(self, api_client, season, team_x14):
         from hoops_planner.core.models import Season
 
         other = Season.objects.create(name="2026-2027")
@@ -380,9 +378,7 @@ class TestVersionDownloadEndpoint:
         original = api_client.get(
             f"/api/seasons/{season.id}/export_csv/?save_version=1"
         )
-        response = api_client.get(
-            f"/api/seasons/{season.id}/versions/1/download/"
-        )
+        response = api_client.get(f"/api/seasons/{season.id}/versions/1/download/")
         assert response.status_code == 200
         assert response["Content-Type"] == "text/csv; charset=utf-8"
         assert response.content == original.content
@@ -401,9 +397,7 @@ class TestVersionDownloadEndpoint:
         # ...and re-export so a newer version exists.
         api_client.get(f"/api/seasons/{season.id}/export_csv/?save_version=1")
 
-        response = api_client.get(
-            f"/api/seasons/{season.id}/versions/1/download/"
-        )
+        response = api_client.get(f"/api/seasons/{season.id}/versions/1/download/")
         assert response.content == original.content
 
     def test_pdf_download_content_type(self, api_client, season):

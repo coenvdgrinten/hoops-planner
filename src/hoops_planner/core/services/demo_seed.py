@@ -27,8 +27,6 @@ import datetime as dt
 from django.contrib.auth.models import User
 from rest_framework.authtoken.models import Token
 
-from hoops_planner.core.eligibility import get_eligible_players
-from hoops_planner.core.importers import import_schedule
 from hoops_planner.core.models import (
     Game,
     GymReservation,
@@ -37,6 +35,8 @@ from hoops_planner.core.models import (
     TaskAssignment,
     Team,
 )
+from hoops_planner.core.services.eligibility import get_eligible_players
+from hoops_planner.core.services.importers import import_schedule
 
 # ---------------------------------------------------------------------------
 # Fixed demo identifiers

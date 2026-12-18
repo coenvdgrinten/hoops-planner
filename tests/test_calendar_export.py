@@ -4,7 +4,7 @@ import datetime as dt
 
 import pytest
 
-from hoops_planner.core.calendar_export import export_schedule_ics
+from hoops_planner.core.exports.calendar_export import export_schedule_ics
 from hoops_planner.core.models import (
     Game,
     Task,

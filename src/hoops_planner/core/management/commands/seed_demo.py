@@ -14,8 +14,8 @@ from typing import cast
 
 from django.core.management.base import BaseCommand
 
-from hoops_planner.core.demo_seed import DEMO_SEASONS, seed_demo_data
 from hoops_planner.core.models import Game, Player, Season, Task, Team
+from hoops_planner.core.services.demo_seed import DEMO_SEASONS, seed_demo_data
 
 
 class Command(BaseCommand):
