@@ -15,16 +15,23 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 WORKDIR /app
 
-# Copy project files
-# README.md is required because the project is built as a package (hatchling)
+# Dependency manifests first, so the slow `uv sync` layer is cached across
+# source-only changes. README.md is required because the project is built as
+# a package (hatchling).
 COPY pyproject.toml uv.lock manage.py README.md ./
+
+# Install third-party deps WITHOUT the project itself. This layer depends only
+# on pyproject.toml/uv.lock, so build caches (CI: GHA cache) reuse it whenever
+# those files are unchanged — even when src/ changes.
+RUN uv sync --frozen --no-install-project
+
+# Now copy the source and install the project package on top. Fast: all deps
+# are already present, this only builds/installs the local package.
 COPY src/ src/
+RUN uv sync --frozen
 
 # Create media directory (assets are copied separately if needed)
 RUN mkdir -p /app/media
-
-# Install dependencies
-RUN uv sync --frozen
 
 # Set Python path
 ENV PYTHONPATH=/app/src
