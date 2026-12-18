@@ -78,12 +78,36 @@
   transition: width 0.2s ease, padding 0.2s ease;
 }
 
+/* Cortex-style collapse bar: a full-bleed strip pinned flush to the
+   sidebar's bottom edge. Negative margins cancel the sidebar's own
+   padding so the bar reaches the edges and the page bottom. */
 .sidebar-footer {
   margin-top: auto;
-  padding-top: 12px;
   border-top: 1px solid var(--color-border-subtle);
   display: flex;
+  margin-left: -12px;
+  margin-right: -12px;
+  margin-bottom: -16px;
+}
+
+.sidebar-collapsed .sidebar-footer {
+  margin-left: -8px;
+  margin-right: -8px;
+}
+
+.sidebar-footer :global(.icon-btn) {
+  width: 100%;
+  height: 50px;
+  display: flex;
+  align-items: center;
   justify-content: center;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+}
+
+.sidebar-footer :global(.icon-btn):hover {
+  background: var(--color-surface-hover);
 }
 
 .sidebar-collapsed {
