@@ -35,29 +35,34 @@ jobs:
             sleep 2
           done
 
-      - name: Install pnpm
-        uses: pnpm/action-setup@v4
+      # Prebaked Playwright image: browsers + system libs + node_modules are
+      # baked in, so we skip the ~3-minute "pnpm install + playwright install
+      # --with-deps" on every run. Layers are cached in the Actions cache, so
+      # only the dependency layer rebuilds when package.json/pnpm-lock.yaml
+      # change; the base image (with browsers) is pulled once.
+      # Keep the FROM tag in sync with devDependencies["@playwright/test"]
+      # in frontend/package.json — see frontend/Dockerfile.e2e.
+      - name: Build e2e test image
+        uses: docker/build-push-action@v6
         with:
-          # Keep in sync with "packageManager" in frontend/package.json
-          version: 11.9.0
-          run_install: false
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-
-      - name: Install frontend dependencies
-        working-directory: ./frontend
-        run: pnpm install --frozen-lockfile
-
-      - name: Install Playwright browsers
-        working-directory: ./frontend
-        run: npx playwright install chromium --with-deps
+          context: ./frontend
+          file: ./frontend/Dockerfile.e2e
+          tags: hoops-e2e:ci
+          load: true
+          push: false
+          cache-from: type=gha,scope=e2e-image
+          cache-to: type=gha,mode=max,scope=e2e-image
 
       - name: Run Playwright tests
-        working-directory: ./frontend
-        run: pnpm test:e2e
+        # --network=host so the container reaches the compose-exposed app
+        # (frontend :5173, backend :8001) on the runner host. The repo is
+        # mounted at /work; node_modules from the image are symlinked in.
+        run: |
+          docker run --rm --network=host \
+            -v "$GITHUB_WORKSPACE:/work" \
+            -e CI=true \
+            hoops-e2e:ci \
+            sh -c 'ln -sfn /opt/deps/node_modules /work/frontend/node_modules && cd /work/frontend && pnpm test:e2e'
 
       - name: Upload Playwright report on failure
         uses: actions/upload-artifact@v4
