@@ -4,7 +4,6 @@ from django.core.exceptions import ValidationError
 from django.db import transaction
 from rest_framework import serializers
 
-from hoops_planner.core.eligibility import get_ineligibility_reason
 from hoops_planner.core.models import (
     Game,
     GymReservation,
@@ -14,6 +13,7 @@ from hoops_planner.core.models import (
     TaskAssignment,
     Team,
 )
+from hoops_planner.core.services.eligibility import get_ineligibility_reason
 
 
 class TeamSerializer(serializers.ModelSerializer):
@@ -195,7 +195,9 @@ class TaskAssignmentSerializer(serializers.ModelSerializer):
         if multiplier_map is not None:
             base = multiplier_map[obj.player_id][obj.task.game.date]
         else:
-            from hoops_planner.core.statistics import effective_multiplier_for
+            from hoops_planner.core.services.statistics import (
+                effective_multiplier_for,
+            )
 
             base = effective_multiplier_for(obj.player, obj.task.game.date)
         return float(base * obj.task.multiplier)
@@ -240,8 +242,8 @@ class TaskAssignmentSerializer(serializers.ModelSerializer):
         two_game_players = self.context.get("two_game_players")
         if two_game_players is not None:
             return obj.player_id in two_game_players
-        from hoops_planner.core import statistics as stats_logic
-        from hoops_planner.core.suggestions import ADJACENT_TIME_WINDOW
+        from hoops_planner.core.services import statistics as stats_logic
+        from hoops_planner.core.services.suggestions import ADJACENT_TIME_WINDOW
 
         return obj.player_id in stats_logic.non_adjacent_own_team_games(
             [obj.player], obj.task.game, ADJACENT_TIME_WINDOW

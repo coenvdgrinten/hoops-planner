@@ -10,10 +10,6 @@ import datetime as dt
 
 import pytest
 
-from hoops_planner.core.eligibility import (
-    find_conflicting_assignments,
-    find_conflicts_for_game,
-)
 from hoops_planner.core.models import (
     Game,
     Player,
@@ -22,6 +18,10 @@ from hoops_planner.core.models import (
     TaskType,
     Team,
 )
+from hoops_planner.core.services.eligibility import (
+    find_conflicting_assignments,
+    find_conflicts_for_game,
+)
 
 
 def make_team(name: str, category: str, **kwargs):
@@ -29,9 +29,7 @@ def make_team(name: str, category: str, **kwargs):
 
 
 def make_player(team, first: str = "P", last: str = "L", **kwargs):
-    return Player.objects.create(
-        first_name=first, last_name=last, team=team, **kwargs
-    )
+    return Player.objects.create(first_name=first, last_name=last, team=team, **kwargs)
 
 
 def make_game(season, own_team: Team, **kwargs) -> Game:
@@ -102,9 +100,7 @@ class TestFindConflictsForGame:
         kid's team, so a member of such a team may stay assigned.
         """
         team_a = make_team("Vido X14-1", Team.AgeCategory.X14)
-        team_b = make_team(
-            "Vido X10-2", Team.AgeCategory.X10, parent_responsible=True
-        )
+        team_b = make_team("Vido X10-2", Team.AgeCategory.X10, parent_responsible=True)
         player = make_player(team_a)
         game = make_game(season, team_b)
         task = Task.objects.create(game=game, task_type=TaskType.SCORER)
@@ -136,9 +132,7 @@ class TestFindConflictsForGame:
         )
 
         result = find_conflicts_for_game(game)
-        assert result == {
-            assignment.id: "Team has an away game on the same day"
-        }
+        assert result == {assignment.id: "Team has an away game on the same day"}
 
     def test_home_game_added_same_time(self, season):
         """Home game for the player's team at the same time → conflict."""
@@ -221,9 +215,7 @@ class TestFindConflictsForGame:
         player.save(update_fields=["team"])
 
         result = find_conflicts_for_game(game)
-        assert result == {
-            assignment.id: "Player's team is younger than game team"
-        }
+        assert result == {assignment.id: "Player's team is younger than game team"}
 
     def test_referee_certification_lost(self, season):
         """Certification downgraded to NONE after assignment → conflict."""
@@ -240,9 +232,7 @@ class TestFindConflictsForGame:
         player.save(update_fields=["referee_certification"])
 
         result = find_conflicts_for_game(game)
-        assert result == {
-            assignment.id: "Missing required referee certification"
-        }
+        assert result == {assignment.id: "Missing required referee certification"}
 
     def test_scoring_task_not_subject_to_referee_rules(self, season):
         """Non-referee tasks ignore age and certification rules."""
@@ -312,9 +302,7 @@ class TestFindConflictsForGame:
 
         # Double-booking outranks the away-day rule and certification.
         result = find_conflicts_for_game(game)
-        assert (
-            result[assignment.id] == "Already assigned to another task at this time"
-        )
+        assert result[assignment.id] == "Already assigned to another task at this time"
 
         # Exemption outranks everything.
         player.is_exempt = True

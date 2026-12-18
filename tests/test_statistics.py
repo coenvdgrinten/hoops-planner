@@ -13,7 +13,7 @@ from hoops_planner.core.models import (
     TaskType,
     Team,
 )
-from hoops_planner.core.statistics import (
+from hoops_planner.core.services.statistics import (
     effective_multiplier_for,
     get_leaderboard,
     get_player_stats,

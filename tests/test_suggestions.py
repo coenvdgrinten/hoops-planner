@@ -12,7 +12,7 @@ from hoops_planner.core.models import (
     TaskType,
     Team,
 )
-from hoops_planner.core.suggestions import (
+from hoops_planner.core.services.suggestions import (
     get_candidate_details,
     get_team_eligibility,
     suggest_candidates,
@@ -279,7 +279,7 @@ class TestAlreadyAtGymPriority:
         )
         # Player A is not at gym (10:00 is 4 hours before 14:00, outside 2h window)
         # So player_a should NOT have an adjacent game position — check via details.
-        from hoops_planner.core.suggestions import get_candidate_details
+        from hoops_planner.core.services.suggestions import get_candidate_details
 
         details = get_candidate_details(task)
         player_a_details = [d for d in details if d[0] == player_a]

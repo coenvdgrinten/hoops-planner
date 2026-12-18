@@ -904,9 +904,7 @@ class TestTaskViewSet:
 
     def test_patch_rejects_out_of_range_multiplier(self, api_client, task):
         for value in (-1, 0.5, 4, 999.9):
-            response = api_client.patch(
-                f"/api/tasks/{task.id}/", {"multiplier": value}
-            )
+            response = api_client.patch(f"/api/tasks/{task.id}/", {"multiplier": value})
             assert response.status_code == 400, value
         task.refresh_from_db()
         assert float(task.multiplier) == 1.0
@@ -918,15 +916,11 @@ class TestTaskViewSet:
         # so a 1.5x task must count 3 toward the assignee.
         TaskAssignment.objects.create(task=task, player=player)
 
-        response = api_client.patch(
-            f"/api/tasks/{task.id}/", {"multiplier": 1.5}
-        )
+        response = api_client.patch(f"/api/tasks/{task.id}/", {"multiplier": 1.5})
         assert response.status_code == 200
         assert response.json()["multiplier"] == 1.5
 
-        nested = api_client.get(
-            f"/api/games/{task.game_id}/tasks_with_assignments/"
-        )
+        nested = api_client.get(f"/api/games/{task.game_id}/tasks_with_assignments/")
         entry = next(t for t in nested.json() if t["id"] == task.id)
         assert entry["multiplier"] == 1.5
         assert entry["assignments"][0]["effective_value"] == 3.0
@@ -1236,7 +1230,7 @@ class TestExportMembersEndpoint:
 
     def test_export_round_trip_reimports(self, api_client, team_x14, player, referee):
         """The exported CSV must be re-importable without creating duplicates."""
-        from hoops_planner.core.importers import import_members
+        from hoops_planner.core.services.importers import import_members
 
         # Give the coach an extra coached team so the column is exercised.
         other = Team.objects.create(name="Vido X16-1", age_category="X16")

@@ -2,7 +2,6 @@
 
 import pytest
 
-from hoops_planner.core.importers import import_members, import_schedule
 from hoops_planner.core.models import (
     Game,
     Player,
@@ -10,6 +9,7 @@ from hoops_planner.core.models import (
     Task,
     Team,
 )
+from hoops_planner.core.services.importers import import_members, import_schedule
 
 SCHEDULE_CSV = """date,time,court,home_team,away_team
 2025-10-01,14:00,1,Vido X14-1,Achilles '71
@@ -144,9 +144,7 @@ class TestImportScheduleGameType:
             "2025-10-01,14:00,1,Vido X14-1,Achilles '71,away\n"
         )
         import_schedule(csv_text, "2025-2026")
-        assert (
-            Game.objects.get(opponent="Achilles '71").game_type == Game.GameType.AWAY
-        )
+        assert Game.objects.get(opponent="Achilles '71").game_type == Game.GameType.AWAY
 
     def test_mixed_rows_with_and_without_game_type(self):
         """Rows shorter than the header must not crash (DictReader pads None)."""
@@ -156,9 +154,7 @@ class TestImportScheduleGameType:
             "2025-10-02,16:00,1,Vido X10-1,Jumping Giants,AWAY\n"
         )
         import_schedule(csv_text, "2025-2026")
-        assert (
-            Game.objects.get(opponent="Achilles '71").game_type == Game.GameType.HOME
-        )
+        assert Game.objects.get(opponent="Achilles '71").game_type == Game.GameType.HOME
         assert (
             Game.objects.get(opponent="Jumping Giants").game_type == Game.GameType.AWAY
         )
@@ -207,9 +203,7 @@ class TestImportScheduleLocation:
             "2025-10-01,14:00,1,Vido X14-1,Achilles '71,NEUTRAL\n"
         )
         import_schedule(csv_text, "2025-2026")
-        assert (
-            Game.objects.get(opponent="Achilles '71").game_type == Game.GameType.HOME
-        )
+        assert Game.objects.get(opponent="Achilles '71").game_type == Game.GameType.HOME
 
     def test_smart_update_changes_game_type(self):
         csv_text = (
@@ -229,9 +223,7 @@ class TestImportScheduleLocation:
         assert result["games_created"] == 0
         assert result["games_updated"] == 1
         assert Game.objects.count() == 1
-        assert (
-            Game.objects.get(opponent="Achilles '71").game_type == Game.GameType.AWAY
-        )
+        assert Game.objects.get(opponent="Achilles '71").game_type == Game.GameType.AWAY
 
     def test_away_and_home_same_teams_distinct(self):
         """An away and a home fixture with the same teams/date are distinct rows."""
@@ -374,7 +366,7 @@ class TestImportMembersExtended:
         assert player.referee_certification == Player.RefereeCertification.NONE
 
     def test_parse_bool_variants(self):
-        from hoops_planner.core.importers import _parse_bool
+        from hoops_planner.core.services.importers import _parse_bool
 
         assert _parse_bool("True") is True
         assert _parse_bool("true") is True

@@ -4,8 +4,8 @@ import datetime as dt
 
 import pytest
 
-from hoops_planner.core.gym_coverage import get_gym_coverage
 from hoops_planner.core.models import Game, GymReservation, SiteConfig, Team
+from hoops_planner.core.services.gym_coverage import get_gym_coverage
 
 
 @pytest.fixture
@@ -299,14 +299,22 @@ class TestGymCoverageBoundaries:
 
     def test_mixed_coverage_same_day(self, season, team):
         Game.objects.create(
-            season=season, own_team=team, opponent="A",
+            season=season,
+            own_team=team,
+            opponent="A",
             game_type=Game.GameType.HOME,
-            date=dt.date(2025, 10, 1), time=dt.time(14, 0), court="1",
+            date=dt.date(2025, 10, 1),
+            time=dt.time(14, 0),
+            court="1",
         )
         g2 = Game.objects.create(
-            season=season, own_team=team, opponent="B",
+            season=season,
+            own_team=team,
+            opponent="B",
             game_type=Game.GameType.HOME,
-            date=dt.date(2025, 10, 1), time=dt.time(17, 0), court="2",
+            date=dt.date(2025, 10, 1),
+            time=dt.time(17, 0),
+            court="2",
         )
         GymReservation.objects.create(
             season=season,
@@ -332,9 +340,13 @@ class TestGymCoverageBoundaries:
 
     def test_midnight_game_required_start_rolls_to_previous_day(self, season, team):
         Game.objects.create(
-            season=season, own_team=team, opponent="A",
+            season=season,
+            own_team=team,
+            opponent="A",
             game_type=Game.GameType.HOME,
-            date=dt.date(2025, 10, 1), time=dt.time(0, 0), court="1",
+            date=dt.date(2025, 10, 1),
+            time=dt.time(0, 0),
+            court="1",
         )
         GymReservation.objects.create(
             season=season,
@@ -348,9 +360,13 @@ class TestGymCoverageBoundaries:
 
     def test_late_night_game_required_end_passes_midnight(self, season, team):
         Game.objects.create(
-            season=season, own_team=team, opponent="A",
+            season=season,
+            own_team=team,
+            opponent="A",
             game_type=Game.GameType.HOME,
-            date=dt.date(2025, 10, 1), time=dt.time(23, 59), court="1",
+            date=dt.date(2025, 10, 1),
+            time=dt.time(23, 59),
+            court="1",
         )
         GymReservation.objects.create(
             season=season,
@@ -364,14 +380,22 @@ class TestGymCoverageBoundaries:
 
     def test_uncovered_list_ordered_by_date_then_time(self, season, team):
         Game.objects.create(
-            season=season, own_team=team, opponent="Later",
+            season=season,
+            own_team=team,
+            opponent="Later",
             game_type=Game.GameType.HOME,
-            date=dt.date(2025, 10, 5), time=dt.time(10, 0), court="1",
+            date=dt.date(2025, 10, 5),
+            time=dt.time(10, 0),
+            court="1",
         )
         Game.objects.create(
-            season=season, own_team=team, opponent="Earlier",
+            season=season,
+            own_team=team,
+            opponent="Earlier",
             game_type=Game.GameType.HOME,
-            date=dt.date(2025, 10, 1), time=dt.time(14, 0), court="1",
+            date=dt.date(2025, 10, 1),
+            time=dt.time(14, 0),
+            court="1",
         )
         result = get_gym_coverage(season)
         assert result["uncovered_games"][0]["date"] == "2025-10-01"
@@ -379,9 +403,13 @@ class TestGymCoverageBoundaries:
 
     def test_away_only_season(self, season, team):
         Game.objects.create(
-            season=season, own_team=team, opponent="Quickpoint",
+            season=season,
+            own_team=team,
+            opponent="Quickpoint",
             game_type=Game.GameType.AWAY,
-            date=dt.date(2025, 10, 1), time=dt.time(14, 0), court="1",
+            date=dt.date(2025, 10, 1),
+            time=dt.time(14, 0),
+            court="1",
         )
         GymReservation.objects.create(
             season=season,
@@ -398,14 +426,22 @@ class TestGymCoverageBoundaries:
 
     def test_two_games_same_time_same_date(self, season, team):
         Game.objects.create(
-            season=season, own_team=team, opponent="A",
+            season=season,
+            own_team=team,
+            opponent="A",
             game_type=Game.GameType.HOME,
-            date=dt.date(2025, 10, 1), time=dt.time(14, 0), court="1",
+            date=dt.date(2025, 10, 1),
+            time=dt.time(14, 0),
+            court="1",
         )
         Game.objects.create(
-            season=season, own_team=team, opponent="B",
+            season=season,
+            own_team=team,
+            opponent="B",
             game_type=Game.GameType.HOME,
-            date=dt.date(2025, 10, 1), time=dt.time(14, 0), court="2",
+            date=dt.date(2025, 10, 1),
+            time=dt.time(14, 0),
+            court="2",
         )
         GymReservation.objects.create(
             season=season,
@@ -421,9 +457,13 @@ class TestGymCoverageBoundaries:
     def test_many_games_and_reservations(self, season, team):
         for day in range(1, 6):
             Game.objects.create(
-                season=season, own_team=team, opponent=f"Team {day}",
+                season=season,
+                own_team=team,
+                opponent=f"Team {day}",
                 game_type=Game.GameType.HOME,
-                date=dt.date(2025, 10, day), time=dt.time(14, 0), court="1",
+                date=dt.date(2025, 10, day),
+                time=dt.time(14, 0),
+                court="1",
             )
             GymReservation.objects.create(
                 season=season,
@@ -448,9 +488,7 @@ class TestGymCoverageBoundaries:
 
 @pytest.mark.django_db
 class TestGymCoverageSurplusEdges:
-    def test_reservation_exactly_matches_game_window(
-        self, season, home_game
-    ):
+    def test_reservation_exactly_matches_game_window(self, season, home_game):
         GymReservation.objects.create(
             season=season,
             date=dt.date(2025, 10, 1),
@@ -462,14 +500,22 @@ class TestGymCoverageSurplusEdges:
 
     def test_adjacent_game_windows_no_gap_between(self, season, team):
         Game.objects.create(
-            season=season, own_team=team, opponent="A",
+            season=season,
+            own_team=team,
+            opponent="A",
             game_type=Game.GameType.HOME,
-            date=dt.date(2025, 10, 1), time=dt.time(10, 0), court="1",
+            date=dt.date(2025, 10, 1),
+            time=dt.time(10, 0),
+            court="1",
         )
         Game.objects.create(
-            season=season, own_team=team, opponent="B",
+            season=season,
+            own_team=team,
+            opponent="B",
             game_type=Game.GameType.HOME,
-            date=dt.date(2025, 10, 1), time=dt.time(12, 15), court="1",
+            date=dt.date(2025, 10, 1),
+            time=dt.time(12, 15),
+            court="1",
         )
         GymReservation.objects.create(
             season=season,
@@ -515,14 +561,22 @@ class TestGymCoverageSurplusEdges:
         # Game 11:00 → window 10:30-12:45
         # Overlap: 10:30-11:45. Merged effective span: 09:30-12:45.
         Game.objects.create(
-            season=season, own_team=team, opponent="A",
+            season=season,
+            own_team=team,
+            opponent="A",
             game_type=Game.GameType.HOME,
-            date=dt.date(2025, 10, 1), time=dt.time(10, 0), court="1",
+            date=dt.date(2025, 10, 1),
+            time=dt.time(10, 0),
+            court="1",
         )
         Game.objects.create(
-            season=season, own_team=team, opponent="B",
+            season=season,
+            own_team=team,
+            opponent="B",
             game_type=Game.GameType.HOME,
-            date=dt.date(2025, 10, 1), time=dt.time(11, 0), court="1",
+            date=dt.date(2025, 10, 1),
+            time=dt.time(11, 0),
+            court="1",
         )
         GymReservation.objects.create(
             season=season,
@@ -595,9 +649,13 @@ class TestGymCoverageSurplusEdges:
     def test_three_games_produce_four_gaps(self, season, team):
         for t, opp in [(10, "A"), (14, "B"), (17, "C")]:
             Game.objects.create(
-                season=season, own_team=team, opponent=opp,
+                season=season,
+                own_team=team,
+                opponent=opp,
                 game_type=Game.GameType.HOME,
-                date=dt.date(2025, 10, 1), time=dt.time(t, 0), court="1",
+                date=dt.date(2025, 10, 1),
+                time=dt.time(t, 0),
+                court="1",
             )
         GymReservation.objects.create(
             season=season,
@@ -658,8 +716,11 @@ class TestGymCoverageCourts:
     def test_court1_reservation_covers_only_court1_game(self, season, team):
         self._home(season, team, dt.time(14, 0), "1")
         GymReservation.objects.create(
-            season=season, date=dt.date(2025, 10, 1),
-            start_time=dt.time(13, 30), end_time=dt.time(15, 45), court="1",
+            season=season,
+            date=dt.date(2025, 10, 1),
+            start_time=dt.time(13, 30),
+            end_time=dt.time(15, 45),
+            court="1",
         )
         result = get_gym_coverage(season)
         assert result["covered_games"] == 1
@@ -668,8 +729,11 @@ class TestGymCoverageCourts:
     def test_court1_reservation_does_not_cover_court2_game(self, season, team):
         g2 = self._home(season, team, dt.time(14, 0), "2")
         GymReservation.objects.create(
-            season=season, date=dt.date(2025, 10, 1),
-            start_time=dt.time(13, 30), end_time=dt.time(15, 45), court="1",
+            season=season,
+            date=dt.date(2025, 10, 1),
+            start_time=dt.time(13, 30),
+            end_time=dt.time(15, 45),
+            court="1",
         )
         result = get_gym_coverage(season)
         assert result["covered_games"] == 0
@@ -681,8 +745,11 @@ class TestGymCoverageCourts:
         self._home(season, team, dt.time(14, 0), "1")
         self._home(season, team, dt.time(14, 0), "2")
         GymReservation.objects.create(
-            season=season, date=dt.date(2025, 10, 1),
-            start_time=dt.time(9, 0), end_time=dt.time(20, 0), court="",
+            season=season,
+            date=dt.date(2025, 10, 1),
+            start_time=dt.time(9, 0),
+            end_time=dt.time(20, 0),
+            court="",
         )
         result = get_gym_coverage(season)
         assert result["total_home_games"] == 2
@@ -693,8 +760,11 @@ class TestGymCoverageCourts:
         self._home(season, team, dt.time(14, 0), "1")
         g2 = self._home(season, team, dt.time(14, 0), "2")
         GymReservation.objects.create(
-            season=season, date=dt.date(2025, 10, 1),
-            start_time=dt.time(13, 30), end_time=dt.time(15, 45), court="1",
+            season=season,
+            date=dt.date(2025, 10, 1),
+            start_time=dt.time(13, 30),
+            end_time=dt.time(15, 45),
+            court="1",
         )
         result = get_gym_coverage(season)
         assert result["covered_games"] == 1
@@ -704,12 +774,18 @@ class TestGymCoverageCourts:
         self._home(season, team, dt.time(14, 0), "1")
         self._home(season, team, dt.time(14, 0), "2")
         GymReservation.objects.create(
-            season=season, date=dt.date(2025, 10, 1),
-            start_time=dt.time(13, 30), end_time=dt.time(15, 45), court="1",
+            season=season,
+            date=dt.date(2025, 10, 1),
+            start_time=dt.time(13, 30),
+            end_time=dt.time(15, 45),
+            court="1",
         )
         GymReservation.objects.create(
-            season=season, date=dt.date(2025, 10, 1),
-            start_time=dt.time(13, 30), end_time=dt.time(15, 45), court="2",
+            season=season,
+            date=dt.date(2025, 10, 1),
+            start_time=dt.time(13, 30),
+            end_time=dt.time(15, 45),
+            court="2",
         )
         result = get_gym_coverage(season)
         assert result["covered_games"] == 2
@@ -721,8 +797,11 @@ class TestGymCoverageCourts:
 
     def test_surplus_tagged_with_reservation_court(self, season):
         GymReservation.objects.create(
-            season=season, date=dt.date(2025, 10, 1),
-            start_time=dt.time(9, 0), end_time=dt.time(17, 0), court="2",
+            season=season,
+            date=dt.date(2025, 10, 1),
+            start_time=dt.time(9, 0),
+            end_time=dt.time(17, 0),
+            court="2",
         )
         result = get_gym_coverage(season)
         assert len(result["surplus"]) == 1
@@ -734,8 +813,11 @@ class TestGymCoverageCourts:
         # reduce Court 1's surplus.
         self._home(season, team, dt.time(14, 0), "2")
         GymReservation.objects.create(
-            season=season, date=dt.date(2025, 10, 1),
-            start_time=dt.time(9, 0), end_time=dt.time(17, 0), court="1",
+            season=season,
+            date=dt.date(2025, 10, 1),
+            start_time=dt.time(9, 0),
+            end_time=dt.time(17, 0),
+            court="1",
         )
         result = get_gym_coverage(season)
         c1 = [s for s in result["surplus"] if s["court"] == "1"]
@@ -746,8 +828,11 @@ class TestGymCoverageCourts:
         # A Court-1 reservation with a Court-1 game inside it.
         self._home(season, team, dt.time(14, 0), "1")
         GymReservation.objects.create(
-            season=season, date=dt.date(2025, 10, 1),
-            start_time=dt.time(9, 0), end_time=dt.time(17, 0), court="1",
+            season=season,
+            date=dt.date(2025, 10, 1),
+            start_time=dt.time(9, 0),
+            end_time=dt.time(17, 0),
+            court="1",
         )
         result = get_gym_coverage(season)
         c1 = [s for s in result["surplus"] if s["court"] == "1"]
@@ -757,9 +842,13 @@ class TestGymCoverageCourts:
 
     def test_away_game_does_not_shrink_surplus(self, season, team):
         Game.objects.create(
-            season=season, own_team=team, opponent="Quickpoint",
+            season=season,
+            own_team=team,
+            opponent="Quickpoint",
             game_type=Game.GameType.AWAY,
-            date=dt.date(2025, 10, 1), time=dt.time(14, 0), court="1",
+            date=dt.date(2025, 10, 1),
+            time=dt.time(14, 0),
+            court="1",
         )
         GymReservation.objects.create(
             season=season,

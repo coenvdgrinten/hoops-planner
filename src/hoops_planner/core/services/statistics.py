@@ -7,7 +7,6 @@ from typing import Any
 
 from django.db.models import Count
 
-from hoops_planner.core.eligibility import find_conflicting_assignments
 from hoops_planner.core.models import (
     Game,
     Player,
@@ -16,6 +15,7 @@ from hoops_planner.core.models import (
     TaskAssignment,
     TaskType,
 )
+from hoops_planner.core.services.eligibility import find_conflicting_assignments
 
 
 def get_player_stats(

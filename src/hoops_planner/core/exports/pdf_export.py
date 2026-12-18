@@ -13,7 +13,6 @@ from weasyprint import HTML
 from weasyprint.text.fonts import FontConfiguration
 from weasyprint.urls import URLFetcher, URLFetcherResponse
 
-from hoops_planner.core.eligibility import AGE_CATEGORY_ORDER
 from hoops_planner.core.models import (
     Game,
     Player,
@@ -24,6 +23,7 @@ from hoops_planner.core.models import (
     TaskType,
     Team,
 )
+from hoops_planner.core.services.eligibility import AGE_CATEGORY_ORDER
 
 
 def _team_age_key(team: Team) -> tuple[int, str]:
@@ -524,9 +524,7 @@ def _build_player_summary_html(
         game_date = a.task.game.date
         my_teams = player_team_ids.get(a.player.id, {a.player.team_id})
         mult = 1 if my_teams & date_teams.get(game_date, set()) else 2
-        player_effective[key] = (
-            player_effective.get(key, 0) + mult * a.task.multiplier
-        )
+        player_effective[key] = player_effective.get(key, 0) + mult * a.task.multiplier
 
     if not player_counts:
         return ""
