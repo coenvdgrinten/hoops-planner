@@ -1,0 +1,68 @@
+name: Migrations
+
+# Fast, DB-free guard against Django migration graph problems. Catches
+# conflicting migration numbers (two branches each adding e.g. 0021_*) and
+# model changes missing a migration in seconds — before the slow test jobs
+# drown the real error in hundreds of fixture-setup failures.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  migrations:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          cache-dependency-glob: "pyproject.toml"
+
+      - name: Set up Python
+        run: uv python install 3.13
+
+      - name: Install Dependencies
+        run: uv sync --all-extras --dev --no-install-project
+
+      - name: No Missing Migrations
+        # Fails if models and migrations have drifted apart.
+        run: PYTHONPATH=src uv run python manage.py makemigrations --check --dry-run
+
+      - name: Single Migration Leaf
+        # Fails immediately (in ~10s) when two branches added the same
+        # migration number, e.g. 0021_gymreservation_court vs
+        # 0021_task_multiplier. Without this the test jobs fail with
+        # hundreds of opaque fixture errors instead of one clear message.
+        env:
+          DJANGO_SETTINGS_MODULE: hoops_planner.settings
+        run: |
+          PYTHONPATH=src uv run python - <<'EOF'
+          from django.conf import settings
+          import django
+          django.setup()
+          from django.db.migrations.loader import MigrationLoader
+
+          loader = MigrationLoader(None, ignore_no_migrations=True)
+          leaves = loader.graph.leaf_nodes()
+          conflicting = [n for n in leaves if n[0] == "core"]
+          if len(conflicting) > 1:
+              names = ", ".join(f"{app}.{name}" for app, name in conflicting)
+              raise SystemExit(
+                  f"Conflicting migrations detected; multiple leaf nodes in the "
+                  f"migration graph: {names}. Renumber one of the new migrations "
+                  f"and update its dependency."
+              )
+          print(f"OK — single leaf: {conflicting[0] if conflicting else 'none'}")
+          EOF
