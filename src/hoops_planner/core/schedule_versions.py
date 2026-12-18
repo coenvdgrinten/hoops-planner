@@ -52,7 +52,8 @@ def build_payload(season: Season) -> dict[str, Any]:
               "tasks": [
                 {
                   "id": 100, "task_type": "REFEREE", "slot_number": 1,
-                  "optional": false,
+                  "optional": false, "multiplier": 1.0,
+                  "needs_replacement": false,
                   "assignment": {"player_id": 7, "player_name": "Jane Smith",
                                  "team_id": 3, "team_name": "Vido X14-1"}
                 }
@@ -88,6 +89,8 @@ def build_payload(season: Season) -> dict[str, Any]:
                     "task_type": task.task_type,
                     "slot_number": task.slot_number,
                     "optional": task.optional,
+                    "multiplier": float(task.multiplier),
+                    "needs_replacement": task.needs_replacement,
                     "assignment": (
                         None
                         if player is None

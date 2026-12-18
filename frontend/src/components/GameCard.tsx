@@ -168,8 +168,9 @@ export function GameCard({
             : first?.player?.full_name;
 
           // Away day: none of the player's teams (incl. coached) plays on
-          // this date (counts 2×).
-          const isAwayDay = first?.effective_value === 2;
+          // this date (base 2×, scaled by the task's custom multiplier).
+          const isAwayDay =
+            first?.effective_value === 2 * (task.multiplier ?? 1);
           const hasOtherSameDay = !!first?.has_other_task_same_day;
 
           // Any assignment invalidated by a roster/schedule change flags the
@@ -198,6 +199,14 @@ export function GameCard({
               onClick={() => handleSelectTask(task)}
             >
               <span className={styles["chip-label"]}>
+                {(task.multiplier ?? 1) > 1 && (
+                  <span
+                    className={styles["chip-multiplier"]}
+                    title={`Counts ${task.multiplier}× toward the member's effective total`}
+                  >
+                    {task.multiplier}×
+                  </span>
+                )}
                 {task.needs_replacement && (
                   <span className={styles["replacement-icon"]} title="Needs replacement">
                     !

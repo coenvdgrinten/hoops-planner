@@ -65,6 +65,8 @@ class TestBuildPayload:
         assert t["task_type"] == "REFEREE"
         assert t["slot_number"] == 1
         assert t["optional"] is False
+        assert t["multiplier"] == 1.0
+        assert t["needs_replacement"] is False
         assert t["assignment"] == {
             "player_id": player.id,
             "player_name": player.full_name,
@@ -78,6 +80,28 @@ class TestBuildPayload:
 
         payload = build_payload(season)
         assert payload["games"][0]["tasks"][0]["assignment"] is None
+
+    def test_multiplier_only_change_yields_distinct_hash(
+        self, season, team_x14, player
+    ):
+        # A change that only flips a task's multiplier must produce a
+        # different payload (and thus a new version), not dedupe away.
+        game = _make_game(season, team_x14)
+        task = Task.objects.create(
+            game=game, task_type=TaskType.SCORER, slot_number=1
+        )
+        TaskAssignment.objects.create(task=task, player=player)
+
+        first = build_payload(season)
+        assert first["games"][0]["tasks"][0]["multiplier"] == 1.0
+        first_hash = content_hash(first)
+
+        task.multiplier = 2.0
+        task.save(update_fields=["multiplier"])
+
+        second = build_payload(season)
+        assert second["games"][0]["tasks"][0]["multiplier"] == 2.0
+        assert content_hash(second) != first_hash
 
     def test_whole_season_includes_all_halves(self, season, team_x14):
         _make_game(season, team_x14, half=Game.Half.FIRST)

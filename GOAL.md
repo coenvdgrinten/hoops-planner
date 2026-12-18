@@ -43,6 +43,7 @@ The basic rule set that invalidates someone from being able to do a task:
 ## Task Counter & Multipliers
 The app tracks a personal task counter per member. Configurable multipliers affect how a task contributes to this counter:
 - Task assigned on a day the member has no game of their own: **2x multiplier** (counts as 2 toward their counter)
+- **Custom task multiplier** — a planner can mark an individual task slot to count more (e.g. 2x for a last-minute favor). It composes multiplicatively with the day-based multiplier (away-day 2x task marked 2x counts 4).
 
 This incentivizes assigning tasks to members who are already at the gym for their own team's games.
 

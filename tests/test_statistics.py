@@ -671,3 +671,68 @@ class TestGetLeaderboard:
 
         result = get_leaderboard(season, top=3)
         assert len(result) == 3
+
+
+@pytest.mark.django_db
+class TestCustomTaskMultiplier:
+    """Per-task custom multipliers (issue #14)."""
+
+    def _make_task(self, player, season, own_team, multiplier):
+        game = Game.objects.create(
+            season=season,
+            own_team=own_team,
+            opponent="Opponent",
+            game_type=Game.GameType.HOME,
+            date=dt.date(2025, 10, 1),
+            time=dt.time(14, 0),
+            court=Game.Court.COURT_1,
+        )
+        task = Task.objects.create(
+            game=game,
+            task_type=TaskType.SCORER,
+            slot_number=1,
+            multiplier=multiplier,
+        )
+        TaskAssignment.objects.create(player=player, task=task)
+        return task
+
+    def test_default_multiplier_is_one(self, player, season):
+        game = Game.objects.create(
+            season=season,
+            own_team=player.team,
+            opponent="Opponent",
+            game_type=Game.GameType.HOME,
+            date=dt.date(2025, 10, 1),
+            time=dt.time(14, 0),
+            court=Game.Court.COURT_1,
+        )
+        task = Task.objects.create(game=game, task_type=TaskType.SCORER, slot_number=1)
+        assert float(task.multiplier) == 1.0
+
+    def test_own_team_day_custom_multiplier(self, player, season):
+        # Own team plays that day (base 1x) with a 2x task: effective 2.0
+        self._make_task(player, season, player.team, 2.0)
+        stats = get_player_stats(player)
+        assert stats["total_tasks"] == 1
+        assert stats["effective_tasks"] == 2.0
+        assert stats["away_day_bonus"] == 0.0
+
+    def test_away_day_custom_multiplier_composes(self, player, season):
+        # Away day (base 2x) with a 2x task: effective 4.0
+        other_team = Team.objects.create(
+            name="Vido X14-2", age_category=Team.AgeCategory.X14
+        )
+        self._make_task(player, season, other_team, 2.0)
+        stats = get_player_stats(player)
+        assert stats["effective_tasks"] == 4.0
+        # Away-day bonus is scaled by the task multiplier.
+        assert stats["away_day_bonus"] == 2.0
+
+    def test_fractional_multiplier(self, player, season):
+        other_team = Team.objects.create(
+            name="Vido X14-2", age_category=Team.AgeCategory.X14
+        )
+        self._make_task(player, season, other_team, 1.5)
+        stats = get_player_stats(player)
+        # Away day base 2x × 1.5 = 3.0
+        assert stats["effective_tasks"] == 3.0

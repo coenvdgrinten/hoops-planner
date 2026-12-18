@@ -1,5 +1,5 @@
 import { test, expect, type Page } from "./fixtures";
-import { authenticate, fetchAllPages, uniqueName } from "./helpers";
+import { authenticate, fetchAllPages, selectSeasonByName, uniqueName } from "./helpers";
 
 const API = "/api";
 
@@ -51,8 +51,7 @@ test.describe("Eligibility - same time conflict", () => {
   });
 
   async function selectSeason(page: Page) {
-    await page.getByTestId("season-dropdown-toggle").click();
-    await page.getByTestId("season-dropdown-menu").getByText(seasonName, { exact: true }).click();
+    await selectSeasonByName(page, seasonName);
   }
 
   test("players from Team B should NOT be eligible for Team A tasks when both games are at same time", async ({ page }) => {

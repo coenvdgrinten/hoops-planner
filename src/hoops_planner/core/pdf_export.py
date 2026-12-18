@@ -524,7 +524,9 @@ def _build_player_summary_html(
         game_date = a.task.game.date
         my_teams = player_team_ids.get(a.player.id, {a.player.team_id})
         mult = 1 if my_teams & date_teams.get(game_date, set()) else 2
-        player_effective[key] = player_effective.get(key, 0) + mult
+        player_effective[key] = (
+            player_effective.get(key, 0) + mult * a.task.multiplier
+        )
 
     if not player_counts:
         return ""

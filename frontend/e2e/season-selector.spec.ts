@@ -1,5 +1,5 @@
 import { test, expect, type Page } from "./fixtures";
-import { authenticate, uniqueName } from "./helpers";
+import { authenticate, selectSeasonByName, uniqueName } from "./helpers";
 
 const API = "/api";
 
@@ -72,9 +72,7 @@ test.describe("Season Selector", () => {
   test("selects a season from dropdown", async ({ page }: { page: Page }) => {
     await page.goto("/");
 
-    // Open and select by season name
-    await page.getByTestId("season-dropdown-toggle").click();
-    await page.getByTestId("season-dropdown-menu").getByText(seasonName, { exact: true }).click();
+    await selectSeasonByName(page, seasonName);
 
     // Toggle button should show selected season
     const value = page.getByTestId("season-dropdown-value");
@@ -88,8 +86,7 @@ test.describe("Season Selector", () => {
     await page.goto("/");
 
     // Open dropdown, select a season
-    await page.getByTestId("season-dropdown-toggle").click();
-    await page.getByTestId("season-dropdown-menu").getByText(seasonName, { exact: true }).click();
+    await selectSeasonByName(page, seasonName);
 
     // Re-open dropdown
     await page.getByTestId("season-dropdown-toggle").click();

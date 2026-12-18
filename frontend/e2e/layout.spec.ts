@@ -11,7 +11,7 @@ test.describe("Layout", () => {
 
     // Top bar elements
     await expect(page.getByAltText("Logo")).toBeVisible();
-    await expect(page.locator("header").getByText("Hoops Planner", { exact: true })).toBeVisible();
+    await expect(page.locator("header").getByText("Hoops Planner")).toBeVisible();
     // Empty state heading (planner view with no season selected)
     await expect(page.getByRole("heading", { name: "Welcome to Hoops Planner" })).toBeVisible();
 

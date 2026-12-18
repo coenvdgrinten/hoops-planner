@@ -33,9 +33,11 @@ def get_player_stats(
         {
             "total_tasks": int,
             "effective_tasks": float,  # with 2x multiplier for away days
+                # and per-task custom multipliers
             "by_type": {TASK_TYPE: count, ...},
             "games_with_own_team": int,
             "games_without_own_team": int,
+            "away_day_bonus": float,
         }
     """
     assignments = player.assignments.select_related("task__game")
@@ -57,6 +59,7 @@ def get_player_stats(
     by_type: dict[str, int] = defaultdict(int)
     games_with_own_team = 0
     games_without_own_team = 0
+    away_day_bonus = 0.0
 
     for assignment in assignments:
         task = assignment.task
@@ -66,17 +69,16 @@ def get_player_stats(
 
         has_own_game = game.date in team_game_dates
 
+        # Day-based base: 2x when none of the player's teams plays that day.
+        base = 1.0 if has_own_game else 2.0
         if has_own_game:
             games_with_own_team += 1
-            effective += 1.0
         else:
             games_without_own_team += 1
-            effective += 2.0  # 2x multiplier for away days
-
-    # The away-day multiplier contributes an extra +1 effective point per
-    # away-day task (the second "x" of the 2x). Surfaced so the fairness
-    # logic is transparent in the UI.
-    away_day_bonus = float(games_without_own_team)
+            # The away-day doubling contributes an extra 1x per task, scaled
+            # by the task's custom multiplier.
+            away_day_bonus += float(task.multiplier)
+        effective += base * float(task.multiplier)
 
     return {
         "total_tasks": total,
@@ -90,11 +92,12 @@ def get_player_stats(
 
 
 def effective_multiplier_for(player: Player, game_date: date) -> int:
-    """How much one task on ``game_date`` counts toward the player's effective total.
+    """Day-based factor for one task on ``game_date``.
 
     Matches :func:`get_player_stats`: a task counts double (2) when none of
     the player's teams (including coached ones) has a game on that date, and
-    single (1) otherwise.
+    single (1) otherwise. This is the day component only, a task's custom
+    ``multiplier`` is applied on top by the callers.
     """
     has_own_game = Game.objects.filter(
         own_team__in=player.all_teams, date=game_date
@@ -195,8 +198,10 @@ def non_adjacent_own_team_games(
                 if gtid != tid:
                     continue
                 gap_min = abs(
-                    game.time.hour * 60 + game.time.minute
-                    - gtime.hour * 60 - gtime.minute
+                    game.time.hour * 60
+                    + game.time.minute
+                    - gtime.hour * 60
+                    - gtime.minute
                 )
                 if gap_min > window.total_seconds() / 60.0:
                     flagged.add(p.id)

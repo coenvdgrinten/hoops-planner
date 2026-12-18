@@ -257,7 +257,7 @@ def _batch_position_and_count(
                 multiplier = 1.0
             else:
                 multiplier = 2.0
-            total += multiplier
+            total += multiplier * float(assignment.task.multiplier)
             if task_game_date == game.date:
                 has_same_day_task = True
         return total, has_same_day_task
@@ -427,7 +427,8 @@ def _effective_task_count(player: Player, game_date: dt.date) -> float:
     count 1x — the player is at the gym anyway. Tasks on the same day as
     ``game_date``, when none of the player's teams plays that day, count 3x
     to deprioritize players who already have a task that day. All other
-    tasks (away days) count 2x.
+    tasks (away days) count 2x. Each task's custom ``multiplier`` scales its
+    contribution.
     """
     assignments = player.assignments.select_related("task__game").all()
     # Pre-fetch all dates any of the player's teams has a game.
@@ -449,5 +450,5 @@ def _effective_task_count(player: Player, game_date: dt.date) -> float:
             multiplier = 3.0
         else:
             multiplier = 2.0
-        total += multiplier
+        total += multiplier * float(assignment.task.multiplier)
     return total

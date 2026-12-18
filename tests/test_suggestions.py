@@ -460,6 +460,61 @@ class TestTaskCounterTiebreaker:
         results = suggest_candidates(task)
         assert results[0] == player_low
 
+    def test_custom_task_multiplier_affects_count(self, season):
+        # A 2x custom multiplier on an own-team-day task (base 1x) pushes
+        # player_high's effective count to 2.0, above player_low's 0.0.
+        team = Team.objects.create(
+            name="Vido X14-1",
+            age_category=Team.AgeCategory.X14,
+        )
+        player_low = Player.objects.create(
+            first_name="Low",
+            last_name="Doe",
+            team=team,
+        )
+        player_high = Player.objects.create(
+            first_name="High",
+            last_name="Doe",
+            team=team,
+        )
+        other_game = Game.objects.create(
+            season=season,
+            own_team=team,
+            opponent="Old Opponent",
+            game_type=Game.GameType.HOME,
+            date=dt.date(2025, 9, 1),
+            time=dt.time(14, 0),
+            court=Game.Court.COURT_1,
+        )
+        other_task = Task.objects.create(
+            game=other_game,
+            task_type=TaskType.SCORER,
+            slot_number=1,
+            multiplier=2.0,
+        )
+        TaskAssignment.objects.create(player=player_high, task=other_task)
+
+        home_team = Team.objects.create(
+            name="Vido X10-1",
+            age_category=Team.AgeCategory.X10,
+        )
+        game = Game.objects.create(
+            season=season,
+            own_team=home_team,
+            opponent="Opponent",
+            game_type=Game.GameType.HOME,
+            date=dt.date(2025, 10, 1),
+            time=dt.time(14, 0),
+            court=Game.Court.COURT_1,
+        )
+        task = Task.objects.create(
+            game=game,
+            task_type=TaskType.SCORER,
+            slot_number=1,
+        )
+        results = suggest_candidates(task)
+        assert results[0] == player_low
+
     def test_same_day_task_counts_single_when_own_team_plays(self, season):
         # A player whose team plays on the target day must not get the 3x
         # same-day penalty for a task that day — they are at the gym
