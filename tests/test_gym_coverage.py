@@ -690,7 +690,7 @@ class TestGymCoverageCourts:
 
     def test_simultaneous_games_half_gym_leaves_one_uncovered(self, season, team):
         # Two games at the same time on different courts; only Court 1 booked.
-        g1 = self._home(season, team, dt.time(14, 0), "1")
+        self._home(season, team, dt.time(14, 0), "1")
         g2 = self._home(season, team, dt.time(14, 0), "2")
         GymReservation.objects.create(
             season=season, date=dt.date(2025, 10, 1),

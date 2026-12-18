@@ -323,11 +323,11 @@ test.describe("Gym Reservations", () => {
 
     // Court 1 lane: the game is covered (green segment present).
     const court1Lane = page.locator("[class*='lane']").filter({ hasText: "Court 1" });
-    await expect(court1Lane.locator("[class*='seg-covered']")).toBeVisible();
+    await expect(court1Lane.locator("[class*='seg-covered']").first()).toBeVisible();
 
     // Court 2 lane: the game is NOT covered (red "needed" segment present).
     const court2Lane = page.locator("[class*='lane']").filter({ hasText: "Court 2" });
-    await expect(court2Lane.locator("[class*='seg-needed']")).toBeVisible();
+    await expect(court2Lane.locator("[class*='seg-needed']").first()).toBeVisible();
 
     // Summary reflects one uncovered game.
     await expect(page.getByText(/1 game needs a reservation/)).toBeVisible();
@@ -358,10 +358,11 @@ test.describe("Gym Reservations", () => {
     await openGymTab(page);
 
     // Both lanes show covered (green) segments; no "needed" (red) anywhere.
+    // `.first()` because a lane can hold several segment elements (strict mode).
     const court1Lane = page.locator("[class*='lane']").filter({ hasText: "Court 1" });
     const court2Lane = page.locator("[class*='lane']").filter({ hasText: "Court 2" });
-    await expect(court1Lane.locator("[class*='seg-covered']")).toBeVisible();
-    await expect(court2Lane.locator("[class*='seg-covered']")).toBeVisible();
+    await expect(court1Lane.locator("[class*='seg-covered']").first()).toBeVisible();
+    await expect(court2Lane.locator("[class*='seg-covered']").first()).toBeVisible();
     await expect(page.locator("[class*='seg-needed']")).toHaveCount(0);
     await expect(page.getByText("Fully covered")).toBeVisible();
   });
