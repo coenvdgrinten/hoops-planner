@@ -177,12 +177,54 @@ export interface SeasonVersionsResponse {
   versions: ScheduleVersionSummary[];
 }
 
+/** A single field change inside a "moved" entry (old -> new). */
+export interface VersionCompareChange {
+  field: string;
+  old: unknown;
+  new: unknown;
+}
+
+/** A task-level entry in a per-member change list. */
+export interface VersionCompareEntry {
+  task_id: number;
+  game_id: number;
+  game_date: string | null;
+  game_time: string | null;
+  game_court: string | null;
+  game_half: string | null;
+  game_opponent: string | null;
+  game_own_team: string | null;
+  task_type: string | null;
+  slot_number: number | null;
+  optional: boolean | null;
+  /** Present only on "moved" entries. */
+  changes?: VersionCompareChange[];
+}
+
+/** Per-member change list from GET /seasons/{id}/versions/compare/. */
+export interface VersionCompareMember {
+  player_id: number;
+  player_name: string;
+  added: VersionCompareEntry[];
+  removed: VersionCompareEntry[];
+  moved: VersionCompareEntry[];
+}
+
+/** Response of GET /seasons/{id}/versions/compare/. */
+export interface VersionCompareResponse {
+  a: string | null;
+  b: string | null;
+  members: VersionCompareMember[];
+}
+
 export interface GymReservation {
   id: number;
   season: number;
   date: string;
   start_time: string;
   end_time: string;
+  /** "" = whole gym (all courts), "1" or "2" = a single court. */
+  court: string;
   note: string;
 }
 
@@ -190,6 +232,7 @@ export interface GymCoverageUncoveredGame {
   game_id: number;
   date: string;
   time: string;
+  court: string;
   own_team: string;
   opponent: string;
   required_start: string;
@@ -199,6 +242,8 @@ export interface GymCoverageUncoveredGame {
 export interface GymCoverageSurplus {
   reservation_id: number;
   date: string;
+  /** Court scope of the source reservation ("" = whole gym). */
+  court: string;
   start: string;
   end: string;
   minutes: number;

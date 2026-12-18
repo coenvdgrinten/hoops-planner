@@ -34,7 +34,7 @@ async function findSeasonId(request: APIRequestContext, token: string, name: str
 async function apiCreateReservation(
   request: APIRequestContext,
   token: string,
-  data: { season: number; date: string; start_time: string; end_time: string; note?: string },
+  data: { season: number; date: string; start_time: string; end_time: string; court?: string; note?: string },
 ): Promise<number> {
   const res = await request.post(`${API}/reservations/`, {
     headers: { Authorization: `Token ${token}` },
@@ -266,6 +266,145 @@ test.describe("Gym Reservations", () => {
     await expect(modal.getByRole("heading", { name: "Add Reservation" })).toBeVisible();
     await expect(page.locator("#res-start")).toHaveValue("09:00");
     await expect(page.locator("#res-end")).toHaveValue("17:00");
+  });
+
+  test("offers a court scope picker defaulting to the whole gym", async ({ page }) => {
+    await page.goto("/");
+    await selectSeason(page, seasonName);
+    await openGymTab(page);
+    await page.getByRole("button", { name: "+ Add Reservation" }).click();
+
+    const courtSelect = page.locator("#res-court");
+    await expect(courtSelect).toBeVisible();
+    // Defaults to booking the whole gym (both courts).
+    await expect(courtSelect).toHaveValue("");
+    const options = await courtSelect.locator("option").allTextContents();
+    expect(options).toEqual([
+      "Whole gym (both courts)",
+      "Court 1 only",
+      "Court 2 only",
+    ]);
+  });
+
+  test("shows per-court lane labels in the timeline", async ({ page }) => {
+    await page.goto("/");
+    await selectSeason(page, seasonName);
+    await openGymTab(page);
+
+    // With one home game, the timeline renders two lane labels.
+    await expect(page.getByText("Court 1")).toBeVisible();
+    await expect(page.getByText("Court 2")).toBeVisible();
+  });
+
+  test("a half-court reservation covers only its court's games", async ({ page, request }) => {
+    // Import a second game on Court 2 at the same time so both lanes have content.
+    const scheduleCsv = [
+      "date,time,court,home_team,away_team",
+      `2025-10-01,14:00,1,${teamA},${teamB}`,
+      `2025-10-01,14:00,2,${teamB},${teamA}`,
+    ].join("\n");
+    await request.post(`${API}/seasons/import_schedule/`, {
+      headers: { Authorization: `Token ${token}` },
+      data: { season_name: seasonName, csv_text: scheduleCsv, replace: true },
+    });
+
+    // Create a Court-1-only reservation covering the 14:00 game window.
+    await apiCreateReservation(page.request, token, {
+      season: seasonId,
+      date: "2025-10-01",
+      start_time: "13:30:00",
+      end_time: "16:15:00",
+      court: "1",
+    });
+
+    await page.goto("/");
+    await selectSeason(page, seasonName);
+    await openGymTab(page);
+
+    // Court 1 lane: the game is covered (green segment present).
+    const court1Lane = page.locator("[class*='lane']").filter({ hasText: "Court 1" });
+    await expect(court1Lane.locator("[class*='seg-covered']").first()).toBeVisible();
+
+    // Court 2 lane: the game is NOT covered (red "needed" segment present).
+    const court2Lane = page.locator("[class*='lane']").filter({ hasText: "Court 2" });
+    await expect(court2Lane.locator("[class*='seg-needed']").first()).toBeVisible();
+
+    // Summary reflects one uncovered game.
+    await expect(page.getByText(/1 game needs a reservation/)).toBeVisible();
+  });
+
+  test("a whole-gym reservation covers games on both courts", async ({ page, request }) => {
+    // Two simultaneous games, one per court.
+    const scheduleCsv = [
+      "date,time,court,home_team,away_team",
+      `2025-10-01,14:00,1,${teamA},${teamB}`,
+      `2025-10-01,14:00,2,${teamB},${teamA}`,
+    ].join("\n");
+    await request.post(`${API}/seasons/import_schedule/`, {
+      headers: { Authorization: `Token ${token}` },
+      data: { season_name: seasonName, csv_text: scheduleCsv, replace: true },
+    });
+
+    // Whole-gym reservation (court="" by default).
+    await apiCreateReservation(page.request, token, {
+      season: seasonId,
+      date: "2025-10-01",
+      start_time: "13:30:00",
+      end_time: "16:15:00",
+    });
+
+    await page.goto("/");
+    await selectSeason(page, seasonName);
+    await openGymTab(page);
+
+    // Both lanes show covered (green) segments; no "needed" (red) anywhere.
+    // `.first()` because a lane can hold several segment elements (strict mode).
+    const court1Lane = page.locator("[class*='lane']").filter({ hasText: "Court 1" });
+    const court2Lane = page.locator("[class*='lane']").filter({ hasText: "Court 2" });
+    await expect(court1Lane.locator("[class*='seg-covered']").first()).toBeVisible();
+    await expect(court2Lane.locator("[class*='seg-covered']").first()).toBeVisible();
+    await expect(page.locator("[class*='seg-needed']")).toHaveCount(0);
+    await expect(page.getByText("Fully covered")).toBeVisible();
+  });
+
+  test("editing a reservation changes its court scope", async ({ page, request }) => {
+    // Start with a whole-gym reservation covering both courts.
+    const scheduleCsv = [
+      "date,time,court,home_team,away_team",
+      `2025-10-01,14:00,1,${teamA},${teamB}`,
+      `2025-10-01,14:00,2,${teamB},${teamA}`,
+    ].join("\n");
+    await request.post(`${API}/seasons/import_schedule/`, {
+      headers: { Authorization: `Token ${token}` },
+      data: { season_name: seasonName, csv_text: scheduleCsv, replace: true },
+    });
+    const resId = await apiCreateReservation(page.request, token, {
+      season: seasonId,
+      date: "2025-10-01",
+      start_time: "13:30:00",
+      end_time: "16:15:00",
+    });
+
+    await page.goto("/");
+    await selectSeason(page, seasonName);
+    await openGymTab(page);
+
+    // Open the edit modal via the pencil icon on the reservation pill.
+    await page.getByTitle("Edit reservation").click();
+    await expect(page.locator(".modal")).toBeVisible();
+
+    // Change scope to Court 1 only and save.
+    await page.locator("#res-court").selectOption("1");
+    await page.locator(".modal").getByRole("button", { name: "Save" }).click();
+    await expect(page.locator(".modal")).toHaveCount(0);
+
+    // Now Court 2's game is uncovered.
+    const court2Lane = page.locator("[class*='lane']").filter({ hasText: "Court 2" });
+    await expect(court2Lane.locator("[class*='seg-needed']")).toBeVisible();
+    await expect(page.getByText(/1 game needs a reservation/)).toBeVisible();
+
+    // Clean up.
+    await apiDeleteReservation(request, token, resId);
   });
 
   test("creates a reservation through the form", async ({ page }) => {

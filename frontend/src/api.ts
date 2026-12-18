@@ -10,6 +10,7 @@ import type {
   Season,
   SeasonStats,
   SeasonVersionsResponse,
+  VersionCompareResponse,
   SiteConfigData,
   Task,
   TaskAssignment,
@@ -265,6 +266,18 @@ async function downloadSeasonExport(
 /** List a season's saved schedule versions, newest first (issue #6). */
 export function getSeasonVersions(seasonId: number) {
   return request<SeasonVersionsResponse>(`/seasons/${seasonId}/versions/`);
+}
+
+/** Compare two schedule states (issue #7). Each side is a saved version
+ * number or "live". */
+export function compareVersions(
+  seasonId: number,
+  a: string,
+  b: string,
+) {
+  return request<VersionCompareResponse>(
+    `/seasons/${seasonId}/versions/compare/?a=${encodeURIComponent(a)}&b=${encodeURIComponent(b)}`,
+  );
 }
 
 /** Download the exact stored artifact of a schedule version (triggers a
@@ -591,6 +604,7 @@ export function createReservation(data: {
   date: string;
   start_time: string;
   end_time: string;
+  court?: string;
   note?: string;
 }) {
   return request<GymReservation>("/reservations/", {
@@ -605,6 +619,7 @@ export function updateReservation(
     date: string;
     start_time: string;
     end_time: string;
+    court: string;
     note: string;
   }>,
 ) {
