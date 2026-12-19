@@ -156,9 +156,7 @@ def save_version(
     it). The write itself is short; a unique_together violation under truly
     concurrent same-season saves triggers one retry.
     """
-    latest = (
-        ScheduleVersion.objects.filter(season=season).order_by("-number").first()
-    )
+    latest = ScheduleVersion.objects.filter(season=season).order_by("-number").first()
     payload = build_payload(season)
     digest = content_hash(payload)
 
@@ -202,8 +200,7 @@ def save_version(
                     saved=False,
                     version_number=latest.number,
                     message=(
-                        f"No changes since v{latest.number} - no new version "
-                        "saved."
+                        f"No changes since v{latest.number} - no new version saved."
                     ),
                 )
     raise RuntimeError("Could not save schedule version after retry.")
@@ -215,11 +212,7 @@ def is_current(season: Season) -> bool | None:
     Returns ``True`` when identical, ``False`` when drifted, and ``None`` when
     the season has no versions yet (nothing to compare against).
     """
-    latest = (
-        ScheduleVersion.objects.filter(season=season)
-        .order_by("-number")
-        .first()
-    )
+    latest = ScheduleVersion.objects.filter(season=season).order_by("-number").first()
     if latest is None:
         return None
     return latest.content_hash == content_hash(build_payload(season))

@@ -100,9 +100,9 @@ def get_gym_coverage(season: Season) -> dict[str, Any]:
     """
     timing = GymTiming.from_config()
     home_games = list(
-        Game.objects.filter(
-            season=season, game_type=Game.GameType.HOME
-        ).order_by("date", "time")
+        Game.objects.filter(season=season, game_type=Game.GameType.HOME).order_by(
+            "date", "time"
+        )
     )
     reservations = list(season.gym_reservations.all())
 

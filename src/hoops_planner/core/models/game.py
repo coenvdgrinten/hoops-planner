@@ -57,7 +57,6 @@ class Game(models.Model):
 
     class Meta:
         ordering = ["half", "date", "time", "court"]
-        # Prevent games on the same court at the same time within a season
         unique_together = ["season", "date", "time", "court"]
 
     def __str__(self) -> str:

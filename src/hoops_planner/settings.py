@@ -123,6 +123,11 @@ CORS_ALLOW_CREDENTIALS = True
 # Site URL for password reset / email verification links
 SITE_URL = os.getenv("SITE_URL", "http://localhost:5173")
 
+# Club-local timezone. Games store wall-clock times in this zone; the ICS
+# export converts them to UTC instants so calendars show the correct local
+# time (DST transitions included).
+TIME_ZONE = os.getenv("TIME_ZONE", "Europe/Brussels")
+
 # Production hardening — active only when DEBUG=False
 if not DEBUG:
     SECURE_SSL_REDIRECT = os.getenv("SECURE_SSL_REDIRECT", "true").lower() == "true"
@@ -159,7 +164,9 @@ REST_FRAMEWORK = {
     "PAGE_SIZE": 100,
     # Throttling is a production safeguard; disabled in dev/test so the e2e
     # suite (which registers many users) doesn't trip the anon rate limit.
-    "DEFAULT_THROTTLE_CLASSES": [] if DEBUG else [
+    "DEFAULT_THROTTLE_CLASSES": []
+    if DEBUG
+    else [
         "rest_framework.throttling.AnonRateThrottle",
         "rest_framework.throttling.UserRateThrottle",
     ],
@@ -184,9 +191,7 @@ class _PytestOnlyRunner:
         pass
 
     def run_tests(self, *args, **kwargs):
-        raise SystemExit(
-            "This project uses pytest. Run: uv run pytest tests/ -v"
-        )
+        raise SystemExit("This project uses pytest. Run: uv run pytest tests/ -v")
 
 
 TEST_RUNNER = "hoops_planner.settings._PytestOnlyRunner"

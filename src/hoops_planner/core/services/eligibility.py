@@ -93,9 +93,7 @@ def evaluate_player_eligibility_batched(
     game = task.game
 
     # --- Batch 1: every team's age category (for the referee age check) ---
-    age_by_team: dict[int, str] = dict(
-        Team.objects.values_list("id", "age_category")
-    )
+    age_by_team: dict[int, str] = dict(Team.objects.values_list("id", "age_category"))
 
     # --- Batch 2: each player's responsible teams (own + coached) ---
     player_ids = [p.id for p in players]
@@ -403,19 +401,17 @@ def _find_conflicts_batch(
 
     Returns ``(assignment, reason)`` pairs for the conflicting ones.
     """
-    assignments = list(assignments)
-    if not assignments:
+    assignment_list = list(assignments)
+    if not assignment_list:
         return []
 
-    players = list({a.player for a in assignments})
+    players = list({a.player for a in assignment_list})
     player_ids = [p.id for p in players]
 
     # --- Each player's responsible teams (own + coached) ---
     team_ids_by_player: dict[int, set[int]] = {p.id: {p.team_id} for p in players}
-    for player_id, coached_id in (
-        Player.objects.filter(id__in=player_ids).values_list(
-            "id", "coached_teams__id"
-        )
+    for player_id, coached_id in Player.objects.filter(id__in=player_ids).values_list(
+        "id", "coached_teams__id"
     ):
         if coached_id is not None:
             team_ids_by_player[player_id].add(coached_id)
@@ -426,29 +422,27 @@ def _find_conflicts_batch(
     # while a SIMULTANEOUS second game of the same team still does —
     # mirroring ``_team_has_home_game_at_same_time`` (excludes by game pk).
     home_games_by_slot: dict[tuple[dt.date, dt.time], list[tuple[int, int]]] = {}
-    for row in Game.objects.filter(
-        game_type=Game.GameType.HOME
-    ).values_list("id", "date", "time", "own_team_id"):
+    for row in Game.objects.filter(game_type=Game.GameType.HOME).values_list(
+        "id", "date", "time", "own_team_id"
+    ):
         game_pk, date_, time_, team_id = row
         home_games_by_slot.setdefault((date_, time_), []).append((game_pk, team_id))
 
     # Other-home-team sets per scanned game (its own game excluded).
     other_home_by_game: dict[int, set[int]] = {}
-    for a in assignments:
+    for a in assignment_list:
         g = a.task.game
         if g.id not in other_home_by_game:
             other_home_by_game[g.id] = {
                 team_id
-                for game_pk, team_id in home_games_by_slot.get(
-                    (g.date, g.time), []
-                )
+                for game_pk, team_id in home_games_by_slot.get((g.date, g.time), [])
                 if game_pk != g.id
             }
 
     away_same_day_by_date: dict[dt.date, set[int]] = {}
-    for date_, team_id in Game.objects.filter(
-        game_type=Game.GameType.AWAY
-    ).values_list("date", "own_team_id"):
+    for date_, team_id in Game.objects.filter(game_type=Game.GameType.AWAY).values_list(
+        "date", "own_team_id"
+    ):
         away_same_day_by_date.setdefault(date_, set()).add(team_id)
 
     # --- Other assignments that disqualify by double-booking ---
@@ -462,23 +456,19 @@ def _find_conflicts_batch(
     same_slot_ids: dict[tuple[int, dt.date, dt.time], set[int]] = {}
     slot_assignment_game: dict[int, int] = {}
     for row in TaskAssignment.objects.filter(
-        task__game__date__in={a.task.game.date for a in assignments}
+        task__game__date__in={a.task.game.date for a in assignment_list}
     ).values_list(
         "id", "player_id", "task__game__date", "task__game__time", "task__game_id"
     ):
         assignment_id, player_id, date_, time_, game_id = row
-        same_slot_ids.setdefault((player_id, date_, time_), set()).add(
-            assignment_id
-        )
+        same_slot_ids.setdefault((player_id, date_, time_), set()).add(assignment_id)
         slot_assignment_game[assignment_id] = game_id
 
     # --- Age categories for the referee age check ---
-    age_by_team: dict[int, str] = dict(
-        Team.objects.values_list("id", "age_category")
-    )
+    age_by_team: dict[int, str] = dict(Team.objects.values_list("id", "age_category"))
 
     results: list[tuple[TaskAssignment, str]] = []
-    for assignment in assignments:
+    for assignment in assignment_list:
         player = assignment.player
         game = assignment.task.game
         team_ids = team_ids_by_player[player.id]
@@ -490,9 +480,9 @@ def _find_conflicts_batch(
         else:
             # Double-booking first (for every task type), matching the order
             # of the single-player disqualification rules.
-            others = same_slot_ids.get(
-                (player.id, game.date, game.time), set()
-            ) - {assignment.id}
+            others = same_slot_ids.get((player.id, game.date, game.time), set()) - {
+                assignment.id
+            }
             if any(slot_assignment_game[a] == game.id for a in others):
                 reason = "Already assigned to this game"
             elif others:
@@ -520,8 +510,7 @@ def _find_conflicts_batch(
                     if highest < _age_category_index(game.own_team.age_category):
                         reason = "Player's team is younger than game team"
                 if reason is None and (
-                    player.referee_certification
-                    == Player.RefereeCertification.NONE
+                    player.referee_certification == Player.RefereeCertification.NONE
                 ):
                     reason = "Missing required referee certification"
 
