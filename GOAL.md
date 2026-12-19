@@ -1,4 +1,4 @@
-Hoops Planner is a planning app for the tasks we do at our local basketball club 'BC Vido'. The app provides the planner of tasks with a nice UI that makes the usual puzzle of figuring who has to do which task a lot easier, and automatically tracks statistics of the people doing the tasks (amount of tasks done, etc.). The planner follows a set of rules so that invalid combinations are impossible.
+Hoops Planner is a planning app for the tasks we do at a youth basketball club. The app provides the planner of tasks with a nice UI that makes the usual puzzle of figuring who has to do which task a lot easier, and automatically tracks statistics of the people doing the tasks (amount of tasks done, etc.). The planner follows a set of rules so that invalid combinations are impossible.
 
 To populate the app, the planner can import the season's game schedules and club member lists via a CSV/Excel upload, with the long-term goal of integrating directly with the Sportlink/NBB API to automate schedule synchronization.
 
@@ -111,15 +111,15 @@ This minimizes extra travel time while distributing tasks evenly over the season
 
 ## Example Home Day
 A given home day might look like this:
-- Vido X10-1 vs. Jumping Giants on Court 1
-- Vido X14-2 vs. Achilles '71 on Court 2
-- Vido VSE2 vs. BV Rush on Court 1
-- Vido X14-1 vs. Attacus on Court 2
-- Vido VSE1 vs. Trajanum on Court 1
-- Vido M16-1 vs. Achilles '71 on Court 2
-- Vido MSE1 vs. Tantalus on Court 1
-- Vido M18-1 vs. Almonte on Court 2
-- Vido MSE2 vs. Tantalus on Court 1
+- Demo X10-1 vs. Golden State Warriors on Court 1
+- Demo X14-2 vs. Boston Celtics on Court 2
+- Demo VSE2 vs. BV Rush on Court 1
+- Demo X14-1 vs. Milwaukee Bucks on Court 2
+- Demo VSE1 vs. Denver Nuggets on Court 1
+- Demo M16-1 vs. Boston Celtics on Court 2
+- Demo MSE1 vs. San Antonio Spurs on Court 1
+- Demo M18-1 vs. Houston Rockets on Court 2
+- Demo MSE2 vs. San Antonio Spurs on Court 1
 
 Provided a schedule of games, the user can start planning interactively. At first, all task slots are empty. When the user clicks a slot to fill, an interface opens showing all teams and their individual players, with ineligible ones indicated in red. A subtle number indicator shows the count of valid volunteers for the task. The app also automatically finds and suggests the best candidates based on the logic above.
 

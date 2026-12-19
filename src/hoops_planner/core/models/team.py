@@ -17,7 +17,7 @@ class Team(models.Model):
         M22 = "M22", "M22"
         MSE = "MSE", "MSE"
 
-    name = models.CharField(max_length=100, unique=True)  # e.g. "Vido X10-1"
+    name = models.CharField(max_length=100, unique=True)  # e.g. "Demo X10-1"
     age_category = models.CharField(
         max_length=10,
         choices=AgeCategory.choices,

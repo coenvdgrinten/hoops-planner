@@ -31,7 +31,7 @@ class TestAlreadyAssignedToGame:
 
     def test_eligible_for_different_game(self, player, season):
         home_team = Team.objects.create(
-            name="Vido X10-1",
+            name="Demo X10-1",
             age_category=Team.AgeCategory.X10,
         )
         game1 = Game.objects.create(
@@ -63,7 +63,7 @@ class TestAlreadyAssignedAtSameTime:
     def test_not_eligible_when_assigned_at_same_time(self, referee, season):
         """Player cannot be assigned to multiple tasks at the same date/time."""
         home_team = Team.objects.create(
-            name="Vido X10-1",
+            name="Demo X10-1",
             age_category=Team.AgeCategory.X10,
         )
         game1 = Game.objects.create(
@@ -94,11 +94,11 @@ class TestAlreadyAssignedAtSameTime:
         """Player can be assigned to multiple tasks on same day
         if at different times."""
         home_team1 = Team.objects.create(
-            name="Vido X10-1",
+            name="Demo X10-1",
             age_category=Team.AgeCategory.X10,
         )
         home_team2 = Team.objects.create(
-            name="Vido X10-2",
+            name="Demo X10-2",
             age_category=Team.AgeCategory.X10,
         )
         game1 = Game.objects.create(
@@ -143,7 +143,7 @@ class TestTeamHasHomeGameAtSameTime:
             court=Game.Court.COURT_1,
         )
         other_team = Team.objects.create(
-            name="Vido X14-2",
+            name="Demo X14-2",
             age_category=Team.AgeCategory.X14,
         )
         game = Game.objects.create(
@@ -220,7 +220,7 @@ class TestTeamHasAwayGameOnSameDay:
             court=Game.Court.COURT_1,
         )
         home_team = Team.objects.create(
-            name="Vido X10-1",
+            name="Demo X10-1",
             age_category=Team.AgeCategory.X10,
         )
         game = Game.objects.create(
@@ -258,7 +258,7 @@ class TestRefereeAgeCategoryRule:
 
     def test_eligible_when_player_team_higher_age(self, season):
         team = Team.objects.create(
-            name="Vido X16-1",
+            name="Demo X16-1",
             age_category=Team.AgeCategory.X16,
         )
         player = Player.objects.create(
@@ -268,7 +268,7 @@ class TestRefereeAgeCategoryRule:
             referee_certification=Player.RefereeCertification.F,
         )
         game_team = Team.objects.create(
-            name="Vido X14-1",
+            name="Demo X14-1",
             age_category=Team.AgeCategory.X14,
         )
         game = Game.objects.create(
@@ -289,7 +289,7 @@ class TestRefereeAgeCategoryRule:
 
     def test_not_eligible_when_player_team_lower_age(self, season):
         team = Team.objects.create(
-            name="Vido X10-1",
+            name="Demo X10-1",
             age_category=Team.AgeCategory.X10,
         )
         player = Player.objects.create(
@@ -299,7 +299,7 @@ class TestRefereeAgeCategoryRule:
             referee_certification=Player.RefereeCertification.F,
         )
         game_team = Team.objects.create(
-            name="Vido X14-1",
+            name="Demo X14-1",
             age_category=Team.AgeCategory.X14,
         )
         game = Game.objects.create(
@@ -320,7 +320,7 @@ class TestRefereeAgeCategoryRule:
 
     def test_rule_does_not_apply_to_non_referee_tasks(self, season):
         team = Team.objects.create(
-            name="Vido X10-1",
+            name="Demo X10-1",
             age_category=Team.AgeCategory.X10,
         )
         player = Player.objects.create(
@@ -329,7 +329,7 @@ class TestRefereeAgeCategoryRule:
             team=team,
         )
         game_team = Team.objects.create(
-            name="Vido X14-1",
+            name="Demo X14-1",
             age_category=Team.AgeCategory.X14,
         )
         game = Game.objects.create(
@@ -361,7 +361,7 @@ class TestRefereeCertificationRule:
 
     def test_eligible_referee_with_f_certification(self, referee, season):
         game_team = Team.objects.create(
-            name="Vido X10-1",
+            name="Demo X10-1",
             age_category=Team.AgeCategory.X10,
         )
         game = Game.objects.create(
@@ -382,7 +382,7 @@ class TestRefereeCertificationRule:
 
     def test_eligible_referee_with_senior_certification(self, season):
         team = Team.objects.create(
-            name="Vido X14-1",
+            name="Demo X14-1",
             age_category=Team.AgeCategory.X14,
         )
         senior_referee = Player.objects.create(
@@ -392,7 +392,7 @@ class TestRefereeCertificationRule:
             referee_certification=Player.RefereeCertification.SENIOR,
         )
         game_team = Team.objects.create(
-            name="Vido X10-1",
+            name="Demo X10-1",
             age_category=Team.AgeCategory.X10,
         )
         game = Game.objects.create(
@@ -425,7 +425,7 @@ class TestParentResponsible:
     def test_parent_allowed_for_scorer_on_own_team_game(self, season):
         """Parent can be scorer on own team's game when parent_responsible=True."""
         team = Team.objects.create(
-            name="Vido X14-1",
+            name="Demo X14-1",
             age_category=Team.AgeCategory.X14,
             parent_responsible=True,
         )
@@ -453,7 +453,7 @@ class TestParentResponsible:
     def test_parent_allowed_for_timer_on_own_team_game(self, season):
         """Parent can be timer on their kid's team game when parent_responsible=True."""
         team = Team.objects.create(
-            name="Vido X14-1",
+            name="Demo X14-1",
             age_category=Team.AgeCategory.X14,
             parent_responsible=True,
         )
@@ -481,7 +481,7 @@ class TestParentResponsible:
     def test_parent_not_allowed_for_referee_on_own_team_game(self, season):
         """Parent cannot be referee on own team's game even with parent_responsible."""
         team = Team.objects.create(
-            name="Vido X14-1",
+            name="Demo X14-1",
             age_category=Team.AgeCategory.X14,
             parent_responsible=True,
         )
@@ -510,7 +510,7 @@ class TestParentResponsible:
     def test_parent_not_allowed_when_parent_responsible_false(self, season):
         """Parent cannot be scorer on own team's game when parent_responsible=False."""
         team = Team.objects.create(
-            name="Vido X14-1",
+            name="Demo X14-1",
             age_category=Team.AgeCategory.X14,
             parent_responsible=False,
         )
@@ -538,7 +538,7 @@ class TestParentResponsible:
     def test_parent_allowed_when_home_team(self, season):
         """Parent can be scorer when home team and parent_responsible=True."""
         team = Team.objects.create(
-            name="Vido X14-1",
+            name="Demo X14-1",
             age_category=Team.AgeCategory.X14,
             parent_responsible=True,
         )
@@ -599,7 +599,7 @@ class TestGetEligiblePlayers:
     def test_returns_only_eligible(self, player, referee, season):
         # Player has no cert, referee does
         game_team = Team.objects.create(
-            name="Vido X14-2",
+            name="Demo X14-2",
             age_category=Team.AgeCategory.X14,
         )
         game = Game.objects.create(
@@ -636,7 +636,7 @@ class TestCombinedRules:
     def test_multiple_disqualifications(self, season):
         # Player has home game at same time AND no cert — should be ineligible
         team = Team.objects.create(
-            name="Vido X14-1",
+            name="Demo X14-1",
             age_category=Team.AgeCategory.X14,
         )
         player = Player.objects.create(
@@ -656,7 +656,7 @@ class TestCombinedRules:
             court=Game.Court.COURT_2,
         )
         other_team = Team.objects.create(
-            name="Vido X14-2",
+            name="Demo X14-2",
             age_category=Team.AgeCategory.X14,
         )
         game = Game.objects.create(
@@ -708,11 +708,11 @@ class TestConflictingAssignments:
         from hoops_planner.core.services.eligibility import find_conflicting_assignments
 
         team_a = Team.objects.create(
-            name="Vido X14-1",
+            name="Demo X14-1",
             age_category=Team.AgeCategory.X14,
         )
         team_b = Team.objects.create(
-            name="Vido X10-1",
+            name="Demo X10-1",
             age_category=Team.AgeCategory.X10,
         )
         player = Player.objects.create(
@@ -745,11 +745,11 @@ class TestConflictingAssignments:
         from hoops_planner.core.services.eligibility import find_conflicting_assignments
 
         team_a = Team.objects.create(
-            name="Vido X14-1",
+            name="Demo X14-1",
             age_category=Team.AgeCategory.X14,
         )
         team_b = Team.objects.create(
-            name="Vido X10-1",
+            name="Demo X10-1",
             age_category=Team.AgeCategory.X10,
         )
         player = Player.objects.create(
@@ -802,11 +802,11 @@ class TestConflictingAssignments:
         from hoops_planner.core.services.eligibility import find_conflicting_assignments
 
         team_a = Team.objects.create(
-            name="Vido X14-1",
+            name="Demo X14-1",
             age_category=Team.AgeCategory.X14,
         )
         team_c = Team.objects.create(
-            name="Vido X12-1",
+            name="Demo X12-1",
             age_category=Team.AgeCategory.X12,
         )
         player = Player.objects.create(
@@ -852,11 +852,11 @@ class TestConflictingAssignments:
         from hoops_planner.core.services.eligibility import find_conflicting_assignments
 
         team_a = Team.objects.create(
-            name="Vido X14-1",
+            name="Demo X14-1",
             age_category=Team.AgeCategory.X14,
         )
         team_b = Team.objects.create(
-            name="Vido X10-1",
+            name="Demo X10-1",
             age_category=Team.AgeCategory.X10,
         )
         player1 = Player.objects.create(
@@ -913,11 +913,11 @@ class TestConflictingAssignments:
         from hoops_planner.core.services.eligibility import find_conflicting_assignments
 
         team_a = Team.objects.create(
-            name="Vido X14-1",
+            name="Demo X14-1",
             age_category=Team.AgeCategory.X14,
         )
         team_b = Team.objects.create(
-            name="Vido X10-1",
+            name="Demo X10-1",
             age_category=Team.AgeCategory.X10,
         )
         player = Player.objects.create(
@@ -966,15 +966,15 @@ class TestConflictingAssignments:
         )
 
         team_a = Team.objects.create(
-            name="Vido X14-1",
+            name="Demo X14-1",
             age_category=Team.AgeCategory.X14,
         )
         team_b = Team.objects.create(
-            name="Vido X10-1",
+            name="Demo X10-1",
             age_category=Team.AgeCategory.X10,
         )
         team_c = Team.objects.create(
-            name="Vido X12-1",
+            name="Demo X12-1",
             age_category=Team.AgeCategory.X12,
         )
         coach = Player.objects.create(
@@ -1024,11 +1024,11 @@ class TestConflictingAssignments:
         from hoops_planner.core.services.eligibility import find_conflicting_assignments
 
         team_a = Team.objects.create(
-            name="Vido X14-1",
+            name="Demo X14-1",
             age_category=Team.AgeCategory.X14,
         )
         team_b = Team.objects.create(
-            name="Vido X10-1",
+            name="Demo X10-1",
             age_category=Team.AgeCategory.X10,
         )
         player = Player.objects.create(

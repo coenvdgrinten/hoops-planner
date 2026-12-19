@@ -281,7 +281,7 @@ export function MemberView() {
           <input
             type="text"
             aria-label="Team name"
-            placeholder="Team name (e.g. Vido X14-1)"
+            placeholder="Team name (e.g. Demo X14-1)"
             value={newTeam.name}
             onChange={(e) => setNewTeam((t) => ({ ...t, name: e.target.value }))}
           />

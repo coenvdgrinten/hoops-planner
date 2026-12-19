@@ -38,7 +38,7 @@ else:
     if not ALLOWED_HOSTS:
         raise RuntimeError(
             "SITE_URL must be set when DEBUG is False so ALLOWED_HOSTS can be derived. "
-            "Example: SITE_URL=https://hoops.bcvido.nl"
+            "Example: SITE_URL=https://hoops.example.com"
         )
 
 INSTALLED_APPS = [

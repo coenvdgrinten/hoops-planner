@@ -19,7 +19,7 @@ class TestExportScheduleIcs:
         game = Game.objects.create(
             season=season,
             own_team=team_x14,
-            opponent="Achilles '71",
+            opponent="Boston Celtics",
             game_type=Game.GameType.HOME,
             date=dt.date(2025, 10, 1),
             time=dt.time(14, 0),
@@ -41,8 +41,8 @@ class TestExportScheduleIcs:
         assert ics_text.count("END:VEVENT") == 2
 
         # Task type in summary
-        assert "Tafelen (Scorer) Vido X14-1 vs Achilles '71" in ics_text
-        assert "Fluiten Vido X14-1 vs Achilles '71" in ics_text
+        assert "Tafelen (Scorer) Demo X14-1 vs Boston Celtics" in ics_text
+        assert "Fluiten Demo X14-1 vs Boston Celtics" in ics_text
 
         # Times are UTC instants: 14:00 club time (CEST, UTC+2) -> 12:00Z.
         assert "DTSTART:20251001T120000Z" in ics_text
@@ -53,7 +53,7 @@ class TestExportScheduleIcs:
         assert "John Doe" not in ics_text
 
         # Location should mention the venue and court
-        assert "Den Ekkerman" in ics_text
+        assert "Demo Arena" in ics_text
         assert "Court 1" in ics_text
 
     def test_empty_season(self, season):
@@ -104,19 +104,19 @@ class TestExportScheduleIcs:
         game = Game.objects.create(
             season=season,
             own_team=team_x14,
-            opponent="Achilles '71",
+            opponent="Boston Celtics",
             game_type=Game.GameType.HOME,
             date=dt.date(2025, 10, 1),
             time=dt.time(14, 0),
             court=Game.Court.COURT_1,
-            location="De Kempencampus",
+            location="Demo Arena Two",
         )
         Task.objects.create(game=game, task_type=TaskType.SCORER, slot_number=1)
 
         ics_bytes = export_schedule_ics(season)
         ics_text = ics_bytes.decode("utf-8")
 
-        assert "De Kempencampus" in ics_text
+        assert "Demo Arena Two" in ics_text
         assert "Court 1" in ics_text
 
     def test_events_have_stable_uids(self, season, team_x14):
@@ -124,15 +124,13 @@ class TestExportScheduleIcs:
         game = Game.objects.create(
             season=season,
             own_team=team_x14,
-            opponent="Achilles '71",
+            opponent="Boston Celtics",
             game_type=Game.GameType.HOME,
             date=dt.date(2025, 10, 1),
             time=dt.time(14, 0),
             court=Game.Court.COURT_1,
         )
-        task = Task.objects.create(
-            game=game, task_type=TaskType.REFEREE, slot_number=1
-        )
+        task = Task.objects.create(game=game, task_type=TaskType.REFEREE, slot_number=1)
 
         first = export_schedule_ics(season).decode("utf-8")
         assert f"UID:task-{task.pk}@hoops-planner" in first

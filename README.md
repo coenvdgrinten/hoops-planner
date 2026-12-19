@@ -1,16 +1,20 @@
-# Hoops Planner 🏀
+<div align="center">
+  <img src="frontend/public/logo.svg" alt="Hoops Planner crest" width="110" />
 
-[![License: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/license-PolyForm%20Noncommercial-7057ff.svg)](https://polyformproject.org/licenses/noncommercial/1.0.0)
-[![Python 3.13](https://img.shields.io/badge/python-3.13-blue.svg)](https://www.python.org/downloads/release/python-3130/)
-[![uv](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/uv/main/assets/badge/v0.json)](https://github.com/astral-sh/uv)
-[![Lint](https://github.com/coenvdgrinten/hoops-planner/actions/workflows/lint.yml/badge.svg)](https://github.com/coenvdgrinten/hoops-planner/actions/workflows/lint.yml)
-[![Type Check](https://github.com/coenvdgrinten/hoops-planner/actions/workflows/typecheck.yml/badge.svg)](https://github.com/coenvdgrinten/hoops-planner/actions/workflows/typecheck.yml)
-[![Tests](https://github.com/coenvdgrinten/hoops-planner/actions/workflows/test.yml/badge.svg)](https://github.com/coenvdgrinten/hoops-planner/actions/workflows/test.yml)
-[![E2E Tests](https://github.com/coenvdgrinten/hoops-planner/actions/workflows/e2e.yml/badge.svg)](https://github.com/coenvdgrinten/hoops-planner/actions/workflows/e2e.yml)
+  # Hoops Planner
+
+  [![License: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/license-PolyForm%20Noncommercial-7057ff.svg)](https://polyformproject.org/licenses/noncommercial/1.0.0)
+  [![Python 3.13](https://img.shields.io/badge/python-3.13-blue.svg)](https://www.python.org/downloads/release/python-3130/)
+  [![uv](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/uv/main/assets/badge/v0.json)](https://github.com/astral-sh/uv)
+  [![Lint](https://github.com/coenvdgrinten/hoops-planner/actions/workflows/lint.yml/badge.svg)](https://github.com/coenvdgrinten/hoops-planner/actions/workflows/lint.yml)
+  [![Type Check](https://github.com/coenvdgrinten/hoops-planner/actions/workflows/typecheck.yml/badge.svg)](https://github.com/coenvdgrinten/hoops-planner/actions/workflows/typecheck.yml)
+  [![Tests](https://github.com/coenvdgrinten/hoops-planner/actions/workflows/test.yml/badge.svg)](https://github.com/coenvdgrinten/hoops-planner/actions/workflows/test.yml)
+  [![E2E Tests](https://github.com/coenvdgrinten/hoops-planner/actions/workflows/e2e.yml/badge.svg)](https://github.com/coenvdgrinten/hoops-planner/actions/workflows/e2e.yml)
+</div>
 
 A task planning application for basketball clubs. Assign referees, scorers, timers, and 24-second operators to games while automatically enforcing eligibility rules and distributing tasks fairly across your roster.
 
-> **Built for BC Vido** — a basketball club in Veldhoven, The Netherlands — but designed to work for any club.
+> Built for youth basketball clubs everywhere — ships with fully fictional demo data (NBA-flavored!) so you can explore before touching your own roster.
 
 ---
 
@@ -18,7 +22,9 @@ A task planning application for basketball clubs. Assign referees, scorers, time
 
 ### Schedule Planner
 
-![Schedule Planner](docs/screenshots/planner.png)
+Click an unfilled task slot, pick a suggested candidate, and you're staffed — with instant conflict-aware suggestions and an undo toast.
+
+![Schedule Planner — assigning a referee from the suggested candidates](docs/screenshots/planner.gif)
 
 ### Member Roster
 
@@ -32,7 +38,7 @@ A task planning application for basketball clubs. Assign referees, scorers, time
 
 ## Table of Contents
 
-- [Hoops Planner 🏀](#hoops-planner-)
+- [Hoops Planner](#hoops-planner)
   - [Screenshots](#screenshots)
     - [Schedule Planner](#schedule-planner)
     - [Member Roster](#member-roster)

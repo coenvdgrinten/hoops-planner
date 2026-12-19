@@ -71,7 +71,7 @@ def _escape(value: str) -> str:
     Text nodes only need ``&``, ``<`` and ``>`` escaped — quotes matter
     inside attribute values, and no interpolated data lands in an
     attribute in this module. Keeping apostrophes literal matters because
-    club and opponent names commonly contain them (e.g. "Achilles '71").
+    club and opponent names commonly contain them (e.g. "Boston Celtics").
     """
     return escape(value, quote=False)
 
@@ -125,10 +125,10 @@ def _display_name(task: Task, assignment: TaskAssignment) -> str:
 
     Examples::
 
-        # John plays for "Vido X14-1" (no parent_responsible), scorer task:
+        # John plays for "Demo X14-1" (no parent_responsible), scorer task:
         "John Doe"
 
-        # Sara is a member of "Vido X10-1" (parent_responsible=True),
+        # Sara is a member of "Demo X10-1" (parent_responsible=True),
         # scorer task on that team's game:
         "Ouder van Sara Janssen"
     """
@@ -501,7 +501,7 @@ def _build_game_row_html(
         f'<td class="time">{_escape(time_str)}</td>',
         f'<td class="bold">{_escape(home)}</td>',
         f"<td>{_escape(away)}</td>",
-        f'<td class="center">{_escape(game.location or "Den Ekkerman")}</td>',
+        f'<td class="center">{_escape(game.location or "Demo Arena")}</td>',
     ]
 
     cells.extend(_slot_cells(game, assigned, TaskType.REFEREE, max_referees))

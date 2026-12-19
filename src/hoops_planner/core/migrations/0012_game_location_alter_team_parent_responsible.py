@@ -13,7 +13,7 @@ class Migration(migrations.Migration):
         migrations.AddField(
             model_name='game',
             name='location',
-            field=models.CharField(default='Den Ekkerman', help_text='Venue where the game is played.', max_length=100),
+            field=models.CharField(default='Demo Arena', help_text='Venue where the game is played.', max_length=100),
         ),
         migrations.AlterField(
             model_name='team',

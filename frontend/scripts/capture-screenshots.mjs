@@ -1,4 +1,5 @@
-import { chromium } from "playwright-core";
+/* global fetch, console, process, localStorage */
+import { chromium } from "@playwright/test";
 
 const BASE = "http://localhost:5173";
 const API = `${BASE}/api`;
@@ -24,11 +25,17 @@ async function main() {
   });
   const page = await context.newPage();
 
-  // Pre-seed auth so the app loads straight into the authenticated shell.
+  // Pre-seed auth so the app loads straight into the authenticated shell,
+  // mark the guided tour as completed so its overlay doesn't intercept
+  // clicks during the capture (useTour.ts auto-starts it for fresh sessions),
+  // and force dark mode (the inline script in index.html applies the saved
+  // theme before first paint — README assets are captured in dark mode).
   await page.addInitScript(
     ({ t, u }) => {
       localStorage.setItem("auth_token", t);
       localStorage.setItem("auth_user", JSON.stringify(u));
+      localStorage.setItem("tour-completed", "1");
+      localStorage.setItem("theme", "dark");
     },
     { t: token, u: user },
   );
@@ -60,9 +67,15 @@ async function main() {
   await page.screenshot({ path: `${OUT}/planner.png` });
   console.log("captured planner.png");
 
-  // 2) Member Roster
+  // 2) Member Roster — expand the first team so the shot shows actual
+  // players and roles instead of a wall of collapsed rows.
   await page.getByRole("button", { name: /Member Roster/i }).click();
   await page.waitForTimeout(1500);
+  const firstTeamHeader = page.locator('[class*="roster-team-header"]').first();
+  if (await firstTeamHeader.count()) {
+    await firstTeamHeader.click();
+    await page.waitForTimeout(1000);
+  }
   await page.screenshot({ path: `${OUT}/members.png` });
   console.log("captured members.png");
 

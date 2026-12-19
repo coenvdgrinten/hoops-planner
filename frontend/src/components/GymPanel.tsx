@@ -163,7 +163,7 @@ function getSegmentDisplay(
       .join("\n");
     const fresh = seg.games.find((g) => !labeled.has(g.id));
     if (fresh) {
-      label = `${fresh.own_team.name.replace(/^Vido\s*/, "")} ${fresh.time.slice(0, 5)}`;
+      label = `${fresh.own_team.name.replace(/^Demo\s*/, "")} ${fresh.time.slice(0, 5)}`;
       if (pct > 8) labeled.add(fresh.id);
     }
     if (seg.kind === "needed") labelCls = styles["seg-label--needed"] ?? "";

@@ -50,8 +50,8 @@ class TestFindConflictsForGame:
 
     def test_valid_assignment_has_no_conflict(self, season):
         """A fully valid assignment yields an empty mapping."""
-        team_a = make_team("Vido X14-1", Team.AgeCategory.X14)
-        team_b = make_team("Vido X10-1", Team.AgeCategory.X10)
+        team_a = make_team("Demo X14-1", Team.AgeCategory.X14)
+        team_b = make_team("Demo X10-1", Team.AgeCategory.X10)
         player = make_player(team_a, referee_certification="F")
         game = make_game(season, team_b)
         task = Task.objects.create(game=game, task_type=TaskType.REFEREE)
@@ -61,8 +61,8 @@ class TestFindConflictsForGame:
 
     def test_player_moved_to_own_team_of_game(self, season):
         """Member changed team to the game's own team → conflict."""
-        team_a = make_team("Vido X14-1", Team.AgeCategory.X14)
-        team_b = make_team("Vido X10-1", Team.AgeCategory.X10)
+        team_a = make_team("Demo X14-1", Team.AgeCategory.X14)
+        team_b = make_team("Demo X10-1", Team.AgeCategory.X10)
         player = make_player(team_a, referee_certification="F")
         game = make_game(season, team_b)
         task = Task.objects.create(game=game, task_type=TaskType.REFEREE)
@@ -79,8 +79,8 @@ class TestFindConflictsForGame:
 
     def test_player_coaches_own_team_of_game(self, season):
         """Member now coaches the game's own team → conflict."""
-        team_a = make_team("Vido X14-1", Team.AgeCategory.X14)
-        team_b = make_team("Vido X10-1", Team.AgeCategory.X10)
+        team_a = make_team("Demo X14-1", Team.AgeCategory.X14)
+        team_b = make_team("Demo X10-1", Team.AgeCategory.X10)
         player = make_player(team_a, referee_certification="F")
         game = make_game(season, team_b)
         task = Task.objects.create(game=game, task_type=TaskType.SCORER)
@@ -99,8 +99,8 @@ class TestFindConflictsForGame:
         Mirrors the eligibility rule: parents fill scorer/timer for their
         kid's team, so a member of such a team may stay assigned.
         """
-        team_a = make_team("Vido X14-1", Team.AgeCategory.X14)
-        team_b = make_team("Vido X10-2", Team.AgeCategory.X10, parent_responsible=True)
+        team_a = make_team("Demo X14-1", Team.AgeCategory.X14)
+        team_b = make_team("Demo X10-2", Team.AgeCategory.X10, parent_responsible=True)
         player = make_player(team_a)
         game = make_game(season, team_b)
         task = Task.objects.create(game=game, task_type=TaskType.SCORER)
@@ -114,8 +114,8 @@ class TestFindConflictsForGame:
 
     def test_away_game_added_same_day(self, season):
         """Away game for the player's team on the same day → conflict."""
-        team_a = make_team("Vido X14-1", Team.AgeCategory.X14)
-        team_b = make_team("Vido X10-1", Team.AgeCategory.X10)
+        team_a = make_team("Demo X14-1", Team.AgeCategory.X14)
+        team_b = make_team("Demo X10-1", Team.AgeCategory.X10)
         player = make_player(team_a, referee_certification="F")
         game = make_game(season, team_b)
         task = Task.objects.create(game=game, task_type=TaskType.REFEREE)
@@ -136,8 +136,8 @@ class TestFindConflictsForGame:
 
     def test_home_game_added_same_time(self, season):
         """Home game for the player's team at the same time → conflict."""
-        team_a = make_team("Vido X14-1", Team.AgeCategory.X14)
-        team_c = make_team("Vido X12-1", Team.AgeCategory.X12)
+        team_a = make_team("Demo X14-1", Team.AgeCategory.X14)
+        team_c = make_team("Demo X12-1", Team.AgeCategory.X12)
         player = make_player(team_a)
         game = make_game(season, team_c)
         task = Task.objects.create(game=game, task_type=TaskType.SCORER)
@@ -155,9 +155,9 @@ class TestFindConflictsForGame:
 
         Can arise via write paths that bypass serializer validation.
         """
-        team_a = make_team("Vido X14-1", Team.AgeCategory.X14)
-        team_b = make_team("Vido X10-1", Team.AgeCategory.X10)
-        team_c = make_team("Vido X12-1", Team.AgeCategory.X12)
+        team_a = make_team("Demo X14-1", Team.AgeCategory.X14)
+        team_b = make_team("Demo X10-1", Team.AgeCategory.X10)
+        team_c = make_team("Demo X12-1", Team.AgeCategory.X12)
         player = make_player(team_a)
         game = make_game(season, team_b)
         task = Task.objects.create(game=game, task_type=TaskType.SCORER)
@@ -182,8 +182,8 @@ class TestFindConflictsForGame:
 
     def test_player_marked_exempt_after_assignment(self, season):
         """Exemption set after assignment → conflict."""
-        team_a = make_team("Vido X14-1", Team.AgeCategory.X14)
-        team_b = make_team("Vido X10-1", Team.AgeCategory.X10)
+        team_a = make_team("Demo X14-1", Team.AgeCategory.X14)
+        team_b = make_team("Demo X10-1", Team.AgeCategory.X10)
         player = make_player(team_a)
         game = make_game(season, team_b)
         task = Task.objects.create(game=game, task_type=TaskType.SCORER)
@@ -199,9 +199,9 @@ class TestFindConflictsForGame:
 
     def test_referee_age_rule_after_team_change(self, season):
         """Player's highest team drops below the game's category → conflict."""
-        team_vse1 = make_team("Vido VSE1", Team.AgeCategory.VSE)
-        team_vse2 = make_team("Vido VSE2", Team.AgeCategory.VSE)
-        team_x10 = make_team("Vido X10-1", Team.AgeCategory.X10)
+        team_vse1 = make_team("Demo VSE1", Team.AgeCategory.VSE)
+        team_vse2 = make_team("Demo VSE2", Team.AgeCategory.VSE)
+        team_x10 = make_team("Demo X10-1", Team.AgeCategory.X10)
         player = make_player(team_vse2, referee_certification="F")
         game = make_game(season, team_vse1)
         task = Task.objects.create(game=game, task_type=TaskType.REFEREE)
@@ -219,8 +219,8 @@ class TestFindConflictsForGame:
 
     def test_referee_certification_lost(self, season):
         """Certification downgraded to NONE after assignment → conflict."""
-        team_a = make_team("Vido X14-1", Team.AgeCategory.X14)
-        team_b = make_team("Vido X10-1", Team.AgeCategory.X10)
+        team_a = make_team("Demo X14-1", Team.AgeCategory.X14)
+        team_b = make_team("Demo X10-1", Team.AgeCategory.X10)
         player = make_player(team_a, referee_certification="F")
         game = make_game(season, team_b)
         task = Task.objects.create(game=game, task_type=TaskType.REFEREE)
@@ -236,8 +236,8 @@ class TestFindConflictsForGame:
 
     def test_scoring_task_not_subject_to_referee_rules(self, season):
         """Non-referee tasks ignore age and certification rules."""
-        team_a = make_team("Vido X10-1", Team.AgeCategory.X10)
-        team_vse = make_team("Vido VSE1", Team.AgeCategory.VSE)
+        team_a = make_team("Demo X10-1", Team.AgeCategory.X10)
+        team_vse = make_team("Demo VSE1", Team.AgeCategory.VSE)
         player = make_player(team_a)  # no certification, youngest category
         game = make_game(season, team_vse)
         task = Task.objects.create(game=game, task_type=TaskType.SCORER)
@@ -247,9 +247,9 @@ class TestFindConflictsForGame:
 
     def test_only_reports_assignments_of_the_given_game(self, season):
         """Conflicts on other games are out of scope."""
-        team_a = make_team("Vido X14-1", Team.AgeCategory.X14)
-        team_b = make_team("Vido X10-1", Team.AgeCategory.X10)
-        team_c = make_team("Vido X12-1", Team.AgeCategory.X12)
+        team_a = make_team("Demo X14-1", Team.AgeCategory.X14)
+        team_b = make_team("Demo X10-1", Team.AgeCategory.X10)
+        team_c = make_team("Demo X12-1", Team.AgeCategory.X12)
         player = make_player(team_a)
         game = make_game(season, team_b)
         other_game = make_game(season, team_c, court=Game.Court.COURT_2)
@@ -279,9 +279,9 @@ class TestFindConflictsForGame:
         """When several rules fire, the FIRST rule in the disqualification
         order wins (exemption beats double-booking beats schedule rules
         beats referee rules) — matching get_ineligibility_reason."""
-        team_a = make_team("Vido X14-1", Team.AgeCategory.X14)
-        team_b = make_team("Vido X10-1", Team.AgeCategory.X10)
-        team_c = make_team("Vido X12-1", Team.AgeCategory.X12)
+        team_a = make_team("Demo X14-1", Team.AgeCategory.X14)
+        team_b = make_team("Demo X10-1", Team.AgeCategory.X10)
+        team_c = make_team("Demo X12-1", Team.AgeCategory.X12)
         player = make_player(team_a, referee_certification="NONE")
         game = make_game(season, team_b)
         ref_task = Task.objects.create(game=game, task_type=TaskType.REFEREE)
@@ -312,8 +312,8 @@ class TestFindConflictsForGame:
 
     def test_per_game_and_season_wide_report_same_reason(self, season):
         """The per-game helper and the season-wide detector agree."""
-        team_a = make_team("Vido X14-1", Team.AgeCategory.X14)
-        team_b = make_team("Vido X10-1", Team.AgeCategory.X10)
+        team_a = make_team("Demo X14-1", Team.AgeCategory.X14)
+        team_b = make_team("Demo X10-1", Team.AgeCategory.X10)
         player = make_player(team_a)
         game = make_game(season, team_b)
         task = Task.objects.create(game=game, task_type=TaskType.SCORER)

@@ -133,7 +133,7 @@ function AppInner() {
     <div className={styles.app}>
       <header className={styles["top-bar"]}>
         <div className={styles["top-bar-left"]}>
-          <img src="/favicon.svg" alt="Logo" className={styles["logo-img"]} />
+          <img src="/logo.svg" alt="Logo" className={styles["logo-img"]} />
           <span className={styles.brand}>
             Hoops Planner
             {brand && (

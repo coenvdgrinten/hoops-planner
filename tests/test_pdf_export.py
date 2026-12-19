@@ -19,7 +19,7 @@ from hoops_planner.core.models import (
 class TestExportSchedulePdf:
     def test_produces_pdf_bytes(self, season):
         team = Team.objects.create(
-            name="Vido X14-1",
+            name="Demo X14-1",
             age_category=Team.AgeCategory.X14,
         )
         game = Game.objects.create(
@@ -53,7 +53,7 @@ class TestExportSchedulePdf:
         game = Game.objects.create(
             season=season,
             own_team=team_x14,
-            opponent="Achilles '71",
+            opponent="Boston Celtics",
             game_type=Game.GameType.HOME,
             date=dt.date(2025, 10, 1),
             time=dt.time(14, 0),
@@ -69,8 +69,8 @@ class TestExportSchedulePdf:
         html = _build_html(season)
 
         # Team names should appear in the HTML
-        assert "Vido X14-1" in html
-        assert "Achilles '71" in html
+        assert "Demo X14-1" in html
+        assert "Boston Celtics" in html
 
         # Date should appear (formatted as DD-MM-YYYY)
         assert "01-10-2025" in html
@@ -129,7 +129,7 @@ class TestExportSchedulePdf:
 
         # Away-day game (different team, different date) → counts 2×.
         other_team = Team.objects.create(
-            name="Vido X16-1",
+            name="Demo X16-1",
             age_category=Team.AgeCategory.X16,
         )
         away_game = Game.objects.create(
@@ -182,7 +182,7 @@ class TestExportSchedulePdf:
         # Team summary section should be present with the team name.
         assert "Team Summary" in html
         assert "Total Tasks" in html
-        assert "Vido X14-1" in html
+        assert "Demo X14-1" in html
 
     def test_pdf_team_summary_absent_when_no_assignments(self, season, team_x14):
         """No team summary section when nothing has been assigned."""
@@ -289,13 +289,13 @@ class TestExportSchedulePdf:
         labelled 'Ouder van' for the non-parent team's scorer/timer slot."""
         # A kids team with parent_responsible that the player coaches.
         kid_team = Team.objects.create(
-            name="Vido X12-2",
+            name="Demo X12-2",
             age_category=Team.AgeCategory.X12,
             parent_responsible=True,
         )
         # The player belongs to an adult (non-parent) team.
         adult_team = Team.objects.create(
-            name="Vido VSE1",
+            name="Demo VSE1",
             age_category=Team.AgeCategory.VSE,
         )
         coach = Player.objects.create(
@@ -330,7 +330,7 @@ class TestExportSchedulePdf:
     def test_pdf_away_day_multiplier(self, season, team_x14, player):
         """Away-day class when the player's team plays no game that date."""
         other_team = Team.objects.create(
-            name="Vido X16-1",
+            name="Demo X16-1",
             age_category=Team.AgeCategory.X16,
         )
         game = Game.objects.create(
@@ -486,17 +486,17 @@ class TestExportScope:
         scoped = _build_html(season, half="1")
         unscoped = _build_html(season)
 
-        # In the team summary row, Vido X14-1's total is the 2nd <td>.
+        # In the team summary row, Demo X14-1's total is the 2nd <td>.
         scoped_row = next(
             line
             for line in scoped.split("\n")
-            if "Vido X14-1" in line and "<td>2</td>" in line
+            if "Demo X14-1" in line and "<td>2</td>" in line
         )
         assert "<td>2</td>" in scoped_row
         unscoped_rows = [
             line
             for line in unscoped.split("\n")
-            if "Vido X14-1" in line and "<td>3</td>" in line
+            if "Demo X14-1" in line and "<td>3</td>" in line
         ]
         assert unscoped_rows
 
@@ -518,7 +518,7 @@ class TestExportScope:
         TaskAssignment.objects.create(task=t1, player=player)
         # Away-day game in half 2 (other team, other date) → eff 2.
         other_team = Team.objects.create(
-            name="Vido X16-1", age_category=Team.AgeCategory.X16
+            name="Demo X16-1", age_category=Team.AgeCategory.X16
         )
         g2 = Game.objects.create(
             season=season,
@@ -565,7 +565,7 @@ class TestExportScope:
         team_rows = [
             line
             for line in html.split("\n")
-            if "Vido X14-1" in line and "<td>2</td>" in line
+            if "Demo X14-1" in line and "<td>2</td>" in line
         ]
         assert team_rows
         # John Doe's player-summary total spans both halves.

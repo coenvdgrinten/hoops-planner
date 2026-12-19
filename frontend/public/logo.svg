@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" fill="none">
+  <!-- Simplified club crest for in-app use (top bar + login). Mirrors the
+       splash crest in index.html, minus the curved wordmark (illegible below
+       ~120px) and with thicker strokes for small-size legibility. -->
+  <!-- Double outer ring -->
+  <circle cx="120" cy="120" r="108" stroke="#f97316" stroke-width="8"/>
+  <circle cx="120" cy="120" r="96" stroke="#f97316" stroke-opacity="0.75" stroke-width="5"/>
+  <!-- Innermost ring framing the basketball -->
+  <circle cx="120" cy="120" r="58" stroke="#f97316" stroke-opacity="0.45" stroke-width="4"/>
+  <!-- Five stars along the bottom arc -->
+  <g fill="#f97316">
+    <polygon points="120,182 122.4,188.3 129.1,188.6 123.9,192.8 125.6,199.3 120,195.7 114.4,199.3 116.1,192.8 110.9,188.6 117.6,188.3"/>
+    <polygon opacity="0.85" points="93,175 95.6,181.2 102.3,181.7 97.2,186.1 98.8,192.6 93,188.9 87.2,192.6 88.8,186.1 83.7,181.7 90.4,181.2"/>
+    <polygon opacity="0.85" points="147,175 149.6,181.2 156.3,181.7 151.2,186.1 152.8,192.6 147,188.9 141.2,192.6 142.8,186.1 137.7,181.7 144.4,181.2"/>
+    <polygon opacity="0.65" points="70,161 72,165.9 77.4,166.4 73.4,170 74.6,175.3 70,172.6 65.4,175.3 66.6,170 62.6,166.4 68,165.9"/>
+    <polygon opacity="0.65" points="170,161 172,165.9 177.4,166.4 173.4,170 174.6,175.3 170,172.6 165.4,175.3 166.6,170 162.6,166.4 168,165.9"/>
+  </g>
+  <!-- Stylized line-art basketball -->
+  <circle cx="120" cy="120" r="40" fill="#1c1b1b" stroke="#f97316" stroke-width="7"/>
+  <g stroke="#f97316" stroke-width="5" fill="none">
+    <line x1="120" x2="120" y1="80" y2="160"/>
+    <line x1="80" x2="160" y1="120" y2="120"/>
+    <path d="M 92,90 C 105,106 105,134 92,150"/>
+    <path d="M 148,90 C 135,106 135,134 148,150"/>
+  </g>
+</svg>

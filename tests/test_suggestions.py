@@ -28,7 +28,7 @@ class TestSuggestCandidates:
     def test_excludes_ineligible_players(self, season):
         # Young player ineligible for refereeing
         young_team = Team.objects.create(
-            name="Vido X10-1",
+            name="Demo X10-1",
             age_category=Team.AgeCategory.X10,
         )
         young_player = Player.objects.create(
@@ -38,7 +38,7 @@ class TestSuggestCandidates:
             referee_certification=Player.RefereeCertification.F,
         )
         game_team = Team.objects.create(
-            name="Vido X14-1",
+            name="Demo X14-1",
             age_category=Team.AgeCategory.X14,
         )
         game = Game.objects.create(
@@ -65,7 +65,7 @@ class TestSuggestCandidates:
 
     def test_respects_limit(self, season):
         team = Team.objects.create(
-            name="Vido X14-1",
+            name="Demo X14-1",
             age_category=Team.AgeCategory.X14,
         )
         players = []
@@ -77,7 +77,7 @@ class TestSuggestCandidates:
             )
             players.append(p)
         home_team = Team.objects.create(
-            name="Vido X10-1",
+            name="Demo X10-1",
             age_category=Team.AgeCategory.X10,
         )
         game = Game.objects.create(
@@ -100,7 +100,7 @@ class TestSuggestCandidates:
     def test_empty_when_no_eligible(self, season):
         # Only a young player exists, task is refereeing for older team
         young_team = Team.objects.create(
-            name="Vido X10-1",
+            name="Demo X10-1",
             age_category=Team.AgeCategory.X10,
         )
         Player.objects.create(
@@ -110,7 +110,7 @@ class TestSuggestCandidates:
             referee_certification=Player.RefereeCertification.F,
         )
         game_team = Team.objects.create(
-            name="Vido X14-1",
+            name="Demo X14-1",
             age_category=Team.AgeCategory.X14,
         )
         game = Game.objects.create(
@@ -136,11 +136,11 @@ class TestAlreadyAtGymPriority:
     def test_player_at_gym_ranked_first(self, season):
         # Team A plays at 12:00 (before), Team B plays at 14:00 (the task game)
         team_a = Team.objects.create(
-            name="Vido X14-1",
+            name="Demo X14-1",
             age_category=Team.AgeCategory.X14,
         )
         team_b = Team.objects.create(
-            name="Vido X14-2",
+            name="Demo X14-2",
             age_category=Team.AgeCategory.X14,
         )
         player_at_gym = Player.objects.create(
@@ -183,11 +183,11 @@ class TestAlreadyAtGymPriority:
 
     def test_player_at_gym_after_also_priority(self, season):
         team_a = Team.objects.create(
-            name="Vido X14-1",
+            name="Demo X14-1",
             age_category=Team.AgeCategory.X14,
         )
         team_b = Team.objects.create(
-            name="Vido X14-2",
+            name="Demo X14-2",
             age_category=Team.AgeCategory.X14,
         )
         player_at_gym = Player.objects.create(
@@ -231,15 +231,15 @@ class TestAlreadyAtGymPriority:
     def test_player_not_at_gym_when_outside_window(self, season):
         """Player's team plays at 10:00 — outside the 2-hour window of 14:00."""
         team_a = Team.objects.create(
-            name="Vido X14-1",
+            name="Demo X14-1",
             age_category=Team.AgeCategory.X14,
         )
         team_b = Team.objects.create(
-            name="Vido X14-2",
+            name="Demo X14-2",
             age_category=Team.AgeCategory.X14,
         )
         team_c = Team.objects.create(
-            name="Vido X14-3",
+            name="Demo X14-3",
             age_category=Team.AgeCategory.X14,
         )
         player_a = Player.objects.create(
@@ -289,11 +289,11 @@ class TestAlreadyAtGymPriority:
     def test_staggered_times_still_work(self, season):
         """Staggered game times don't break the time window."""
         team_a = Team.objects.create(
-            name="Vido X14-1",
+            name="Demo X14-1",
             age_category=Team.AgeCategory.X14,
         )
         team_b = Team.objects.create(
-            name="Vido X14-2",
+            name="Demo X14-2",
             age_category=Team.AgeCategory.X14,
         )
         player_at_gym = Player.objects.create(
@@ -350,15 +350,15 @@ class TestAlreadyAtGymPriority:
 class TestTaskCounterTiebreaker:
     def test_lower_task_count_ranked_first(self, season):
         team_a = Team.objects.create(
-            name="Vido X14-1",
+            name="Demo X14-1",
             age_category=Team.AgeCategory.X14,
         )
         team_b = Team.objects.create(
-            name="Vido X14-2",
+            name="Demo X14-2",
             age_category=Team.AgeCategory.X14,
         )
         team_c = Team.objects.create(
-            name="Vido X14-3",
+            name="Demo X14-3",
             age_category=Team.AgeCategory.X14,
         )
         player_zero = Player.objects.create(
@@ -407,7 +407,7 @@ class TestTaskCounterTiebreaker:
 
     def test_away_day_multiplier_affects_count(self, season):
         team = Team.objects.create(
-            name="Vido X14-1",
+            name="Demo X14-1",
             age_category=Team.AgeCategory.X14,
         )
         player_low = Player.objects.create(
@@ -440,7 +440,7 @@ class TestTaskCounterTiebreaker:
         # Effective count = 2.0 for player_high, 0.0 for player_low
 
         home_team = Team.objects.create(
-            name="Vido X10-1",
+            name="Demo X10-1",
             age_category=Team.AgeCategory.X10,
         )
         game = Game.objects.create(
@@ -464,7 +464,7 @@ class TestTaskCounterTiebreaker:
         # A 2x custom multiplier on an own-team-day task (base 1x) pushes
         # player_high's effective count to 2.0, above player_low's 0.0.
         team = Team.objects.create(
-            name="Vido X14-1",
+            name="Demo X14-1",
             age_category=Team.AgeCategory.X14,
         )
         player_low = Player.objects.create(
@@ -495,7 +495,7 @@ class TestTaskCounterTiebreaker:
         TaskAssignment.objects.create(player=player_high, task=other_task)
 
         home_team = Team.objects.create(
-            name="Vido X10-1",
+            name="Demo X10-1",
             age_category=Team.AgeCategory.X10,
         )
         game = Game.objects.create(
@@ -520,7 +520,7 @@ class TestTaskCounterTiebreaker:
         # same-day penalty for a task that day — they are at the gym
         # anyway, so the task counts single.
         team = Team.objects.create(
-            name="Vido VSE-1",
+            name="Demo VSE-1",
             age_category=Team.AgeCategory.VSE,
         )
         player = Player.objects.create(
@@ -532,7 +532,7 @@ class TestTaskCounterTiebreaker:
         Game.objects.create(
             season=season,
             own_team=team,
-            opponent="Attacus VSE-1",
+            opponent="Milwaukee Bucks VSE-1",
             game_type=Game.GameType.HOME,
             date=dt.date(2025, 9, 27),
             time=dt.time(13, 15),
@@ -540,13 +540,13 @@ class TestTaskCounterTiebreaker:
         )
         # She referees another team's game earlier the same day (11:15).
         other_team = Team.objects.create(
-            name="Vido X12-1",
+            name="Demo X12-1",
             age_category=Team.AgeCategory.X12,
         )
         other_game = Game.objects.create(
             season=season,
             own_team=other_team,
-            opponent="Achilles '71 X12-2",
+            opponent="Boston Celtics X12-2",
             game_type=Game.GameType.HOME,
             date=dt.date(2025, 9, 27),
             time=dt.time(11, 15),
@@ -561,7 +561,7 @@ class TestTaskCounterTiebreaker:
 
         # Target: yet another team's game later the same day.
         target_team = Team.objects.create(
-            name="Vido X14-1",
+            name="Demo X14-1",
             age_category=Team.AgeCategory.X14,
         )
         target_game = Game.objects.create(
@@ -601,7 +601,7 @@ class TestTaskCounterTiebreaker:
         # 17:15) had a task at 15:15 yet was suggested first for the
         # 19:15 slot.
         busy_team = Team.objects.create(
-            name="Vido MSE-1",
+            name="Demo MSE-1",
             age_category=Team.AgeCategory.MSE,
         )
         busy_player = Player.objects.create(
@@ -610,7 +610,7 @@ class TestTaskCounterTiebreaker:
             team=busy_team,
         )
         rival_team = Team.objects.create(
-            name="Vido MSE-2",
+            name="Demo MSE-2",
             age_category=Team.AgeCategory.MSE,
         )
         rival_player = Player.objects.create(
@@ -623,7 +623,7 @@ class TestTaskCounterTiebreaker:
         Game.objects.create(
             season=season,
             own_team=busy_team,
-            opponent="Den Dunk MSE-1",
+            opponent="Denver Nuggets MSE-1",
             game_type=Game.GameType.HOME,
             date=dt.date(2025, 10, 5),
             time=dt.time(17, 15),
@@ -632,7 +632,7 @@ class TestTaskCounterTiebreaker:
         Game.objects.create(
             season=season,
             own_team=rival_team,
-            opponent="Venlo Sport Crusaders MSE-1",
+            opponent="Phoenix Suns MSE-1",
             game_type=Game.GameType.HOME,
             date=dt.date(2025, 10, 5),
             time=dt.time(17, 45),
@@ -640,13 +640,13 @@ class TestTaskCounterTiebreaker:
         )
         # Busy player already works a task earlier the same day (15:15).
         other_team = Team.objects.create(
-            name="Vido M18-1",
+            name="Demo M18-1",
             age_category=Team.AgeCategory.M18,
         )
         other_game = Game.objects.create(
             season=season,
             own_team=other_team,
-            opponent="BC Langstraat Shooters M18-2",
+            opponent="Memphis Grizzlies M18-2",
             game_type=Game.GameType.HOME,
             date=dt.date(2025, 10, 5),
             time=dt.time(15, 15),
@@ -660,13 +660,13 @@ class TestTaskCounterTiebreaker:
         TaskAssignment.objects.create(player=busy_player, task=other_task)
         # Rival's only task is on an off-day (counts 2x).
         away_team = Team.objects.create(
-            name="Vido X16-1",
+            name="Demo X16-1",
             age_category=Team.AgeCategory.X16,
         )
         away_game = Game.objects.create(
             season=season,
             own_team=away_team,
-            opponent="Valkenswaard Falcons M16-2",
+            opponent="Los Angeles Lakers M16-2",
             game_type=Game.GameType.HOME,
             date=dt.date(2025, 9, 20),
             time=dt.time(17, 15),
@@ -681,13 +681,13 @@ class TestTaskCounterTiebreaker:
 
         # Target: a third team's game later the same day.
         target_team = Team.objects.create(
-            name="Vido X14-2",
+            name="Demo X14-2",
             age_category=Team.AgeCategory.X14,
         )
         target_game = Game.objects.create(
             season=season,
             own_team=target_team,
-            opponent="OBC X14-2",
+            opponent="Golden State Warriors X14-2",
             game_type=Game.GameType.HOME,
             date=dt.date(2025, 10, 5),
             time=dt.time(19, 15),
@@ -723,11 +723,11 @@ class TestGetCandidateDetails:
 
     def test_at_gym_flag_correct(self, season):
         team_a = Team.objects.create(
-            name="Vido X14-1",
+            name="Demo X14-1",
             age_category=Team.AgeCategory.X14,
         )
         team_b = Team.objects.create(
-            name="Vido X14-2",
+            name="Demo X14-2",
             age_category=Team.AgeCategory.X14,
         )
         player = Player.objects.create(
@@ -770,17 +770,17 @@ class TestGetCandidateDetails:
 class TestGetTeamEligibility:
     def test_returns_all_teams(self, season):
         team_a = Team.objects.create(
-            name="Vido X14-1",
+            name="Demo X14-1",
             age_category=Team.AgeCategory.X14,
         )
         team_b = Team.objects.create(
-            name="Vido X10-1",
+            name="Demo X10-1",
             age_category=Team.AgeCategory.X10,
         )
         Player.objects.create(first_name="PlayerA", last_name="Doe", team=team_a)
         Player.objects.create(first_name="PlayerB", last_name="Doe", team=team_b)
         home_team = Team.objects.create(
-            name="Vido X16-1",
+            name="Demo X16-1",
             age_category=Team.AgeCategory.X16,
         )
         game = Game.objects.create(
@@ -804,12 +804,12 @@ class TestGetTeamEligibility:
 
     def test_team_player_details(self, season):
         team = Team.objects.create(
-            name="Vido X14-1",
+            name="Demo X14-1",
             age_category=Team.AgeCategory.X14,
         )
         player = Player.objects.create(first_name="Player", last_name="Doe", team=team)
         home_team = Team.objects.create(
-            name="Vido X16-1",
+            name="Demo X16-1",
             age_category=Team.AgeCategory.X16,
         )
         game = Game.objects.create(
@@ -836,14 +836,14 @@ class TestGetTeamEligibility:
 
     def test_exempt_player_not_eligible(self, season):
         team = Team.objects.create(
-            name="Vido X14-1",
+            name="Demo X14-1",
             age_category=Team.AgeCategory.X14,
         )
         Player.objects.create(
             first_name="Exempt", last_name="Player", team=team, is_exempt=True
         )
         home_team = Team.objects.create(
-            name="Vido X16-1",
+            name="Demo X16-1",
             age_category=Team.AgeCategory.X16,
         )
         game = Game.objects.create(
@@ -868,7 +868,7 @@ class TestGetTeamEligibility:
 
     def test_eligible_count_correct(self, season):
         team = Team.objects.create(
-            name="Vido X14-1",
+            name="Demo X14-1",
             age_category=Team.AgeCategory.X14,
         )
         Player.objects.create(first_name="Eligible", last_name="Player", team=team)
@@ -876,7 +876,7 @@ class TestGetTeamEligibility:
             first_name="Exempt", last_name="Player", team=team, is_exempt=True
         )
         home_team = Team.objects.create(
-            name="Vido X16-1",
+            name="Demo X16-1",
             age_category=Team.AgeCategory.X16,
         )
         game = Game.objects.create(
@@ -899,7 +899,7 @@ class TestGetTeamEligibility:
 
     def test_at_gym_flag_in_team_eligibility(self, season):
         team_a = Team.objects.create(
-            name="Vido X14-1",
+            name="Demo X14-1",
             age_category=Team.AgeCategory.X14,
         )
         Player.objects.create(first_name="AtGym", last_name="Player", team=team_a)
@@ -914,7 +914,7 @@ class TestGetTeamEligibility:
             court=Game.Court.COURT_1,
         )
         home_team = Team.objects.create(
-            name="Vido X16-1",
+            name="Demo X16-1",
             age_category=Team.AgeCategory.X16,
         )
         game = Game.objects.create(
@@ -945,7 +945,7 @@ class TestParentSuggestionBonus:
     def _busy_day(self, season):
         """Kid team plays at 14:00; six other teams have adjacent home games."""
         kid = Team.objects.create(
-            name="Vido X10-1",
+            name="Demo X10-1",
             age_category=Team.AgeCategory.X10,
             parent_responsible=True,
         )
@@ -963,7 +963,7 @@ class TestParentSuggestionBonus:
         ]
         for i, (slot_time, slot_court) in enumerate(slots):
             t = Team.objects.create(
-                name=f"Vido X14-{i + 1}", age_category=Team.AgeCategory.X14
+                name=f"Demo X14-{i + 1}", age_category=Team.AgeCategory.X14
             )
             for j in range(3):
                 Player.objects.create(first_name=f"O{i}_{j}", last_name="Other", team=t)
@@ -1003,7 +1003,7 @@ class TestParentSuggestionBonus:
         heavy_parent = parents[0]
         # Give the heavy parent several away-day tasks (2x each).
         filler = Team.objects.create(
-            name="Vido M16-1", age_category=Team.AgeCategory.M16
+            name="Demo M16-1", age_category=Team.AgeCategory.M16
         )
         for k in range(3):
             g = Game.objects.create(
@@ -1053,7 +1053,7 @@ class TestParentSuggestionBonus:
         # parent must not inherit the "already at the gym" boost for that
         # other team's game — otherwise they'd be recruited to stick around.
         kid = Team.objects.create(
-            name="Vido X10-1",
+            name="Demo X10-1",
             age_category=Team.AgeCategory.X10,
             parent_responsible=True,
         )
@@ -1069,7 +1069,7 @@ class TestParentSuggestionBonus:
         )
         # A non-parent whose own team plays at 16:00 (also in the window).
         other = Team.objects.create(
-            name="Vido X14-2", age_category=Team.AgeCategory.X14
+            name="Demo X14-2", age_category=Team.AgeCategory.X14
         )
         other_member = Player.objects.create(
             first_name="Free", last_name="Member", team=other
@@ -1085,7 +1085,7 @@ class TestParentSuggestionBonus:
         )
         # Target: a third team's game at 17:00.
         target_team = Team.objects.create(
-            name="Vido X14-1", age_category=Team.AgeCategory.X14
+            name="Demo X14-1", age_category=Team.AgeCategory.X14
         )
         target_game = Game.objects.create(
             season=season,
@@ -1114,7 +1114,7 @@ class TestParentSuggestionBonus:
         # The suppression only applies to OTHER teams' games. On their own
         # team's game the parenting member keeps the at-gym boost.
         kid = Team.objects.create(
-            name="Vido X10-1",
+            name="Demo X10-1",
             age_category=Team.AgeCategory.X10,
             parent_responsible=True,
         )

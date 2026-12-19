@@ -91,7 +91,7 @@ def _event_lines(task: Task, dtstamp: str) -> list[str]:
         f"DTSTART:{ics_utc(dtstart)}",
         f"DTEND:{ics_utc(dtend)}",
         f"SUMMARY:{_event_summary(task)}",
-        f"LOCATION:{game.location or 'Den Ekkerman'} - Court {game.court}",
+        f"LOCATION:{game.location or 'Demo Arena'} - Court {game.court}",
         "STATUS:CONFIRMED",
         "END:VEVENT",
     ]
@@ -115,9 +115,9 @@ def _event_summary(task: Task) -> str:
     """Calendar title for a task slot.
 
     The Dutch task label plus the fixture. Example for a REFEREE task on
-    "Vido X14-1 vs Achilles '71"::
+    "Demo X14-1 vs Boston Celtics"::
 
-        Fluiten Vido X14-1 vs Achilles '71
+        Fluiten Demo X14-1 vs Boston Celtics
     """
     label = TASK_LABELS.get(task.task_type, task.task_type)
     return f"{label} {task.game.own_team} vs {task.game.opponent}"
