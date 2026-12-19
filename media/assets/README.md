@@ -1,7 +1,8 @@
 # Club Assets
 
-This folder contains club-specific images and assets used by the Hoops Planner application.
-Replace these placeholders with your own club's branding.
+This folder contains brand image assets used by the Hoops Planner application.
+The checked-in files are **generic Hoops Planner placeholders** (no real-world
+club identity) — replace them with your own club's branding when deploying.
 
 ## Files
 
@@ -14,8 +15,9 @@ Replace these placeholders with your own club's branding.
 
 ## Usage
 
-These assets are currently not referenced in the application code. They are stored here
-for future use in PDF exports, email notifications, and the web interface.
+`club-logo.png` is referenced by the PDF export (`pdf_export.py`) and must keep
+that filename. The others are available for future use in email notifications,
+PDF exports, and the web interface.
 
 To use your own assets:
 1. Replace the placeholder files with your own images
@@ -24,6 +26,6 @@ To use your own assets:
 
 ## Notes
 
-- The `media/` directory is gitignored — these files are not tracked in version control
+- These files ARE tracked in version control: the Docker build copies `media/assets/` into the image (see `Dockerfile`), so they must stay present
 - Use PNG for logos with transparency, JPG for photos
 - Keep file sizes reasonable (< 2MB each)

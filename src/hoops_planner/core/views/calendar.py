@@ -56,7 +56,7 @@ def game_ics(request: HttpRequest) -> HttpResponse:
     validated = cast(dict[str, Any], params.validated_data)
     game = Game.objects.get(pk=validated["game_id"])
 
-    # Optional task_id makes the event task-specific (e.g. "Fluiten Vido X12 vs ...")
+    # Optional task_id makes the event task-specific (e.g. "Fluiten Demo X12 vs ...")
     task = None
     task_id = validated.get("task_id")
     if task_id is not None:
@@ -88,7 +88,7 @@ def _generate_single_game_ics(game: Game, task: Task | None = None) -> bytes:
         summary = f"{label} {game.own_team} vs {game.opponent}"
     else:
         summary = f"{game.own_team} vs {game.opponent}"
-    location = f"{game.location or 'Den Ekkerman'} - Court {game.court}"
+    location = f"{game.location or 'Demo Arena'} - Court {game.court}"
 
     uid = f"task-{task.pk}" if task else f"game-{game.pk}"
     dtstamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")

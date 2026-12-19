@@ -133,7 +133,7 @@ export function Settings({ isStaff }: Props) {
             id="brand-input"
             type="text"
             value={brandName}
-            placeholder="e.g. BC Vido"
+            placeholder="e.g. Demo Basketball Club"
             disabled={siteConfigMutation.isPending}
             onChange={(e) => setBrandName(e.target.value)}
             onBlur={() => {

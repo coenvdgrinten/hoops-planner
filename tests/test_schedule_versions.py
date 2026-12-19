@@ -56,7 +56,7 @@ class TestBuildPayload:
         assert g["court"] == "1"
         assert g["half"] == "1"
         assert g["game_type"] == "HOME"
-        assert g["location"] == "Den Ekkerman"
+        assert g["location"] == "Demo Arena"
         assert g["own_team"] == {"id": team_x14.id, "name": team_x14.name}
         assert g["opponent"] == "Opponent"
         assert len(g["tasks"]) == 1

@@ -71,7 +71,7 @@ class TestTaskAssignmentClean:
     def test_clean_own_team_referee(self, season):
         """A player cannot referee their own team's game."""
         team = Team.objects.create(
-            name="Vido X14-1",
+            name="Demo X14-1",
             age_category=Team.AgeCategory.X14,
         )
         player = Player.objects.create(
@@ -101,7 +101,7 @@ class TestTaskAssignmentClean:
     def test_clean_own_team_scorer_without_parent_responsible(self, season):
         """A player cannot be scorer on own team unless parent_responsible."""
         team = Team.objects.create(
-            name="Vido X14-1",
+            name="Demo X14-1",
             age_category=Team.AgeCategory.X14,
             parent_responsible=False,
         )
@@ -131,7 +131,7 @@ class TestTaskAssignmentClean:
     def test_clean_own_team_scorer_with_parent_responsible(self, season):
         """A player CAN be scorer on own team when parent_responsible=True."""
         team = Team.objects.create(
-            name="Vido X14-1",
+            name="Demo X14-1",
             age_category=Team.AgeCategory.X14,
             parent_responsible=True,
         )
@@ -162,7 +162,7 @@ class TestTaskAssignmentClean:
 
         unless parent_responsible."""
         team = Team.objects.create(
-            name="Vido X14-1",
+            name="Demo X14-1",
             age_category=Team.AgeCategory.X14,
             parent_responsible=False,
         )
@@ -194,7 +194,7 @@ class TestTaskAssignmentClean:
 
         when parent_responsible."""
         team = Team.objects.create(
-            name="Vido X14-1",
+            name="Demo X14-1",
             age_category=Team.AgeCategory.X14,
             parent_responsible=True,
         )
@@ -224,7 +224,7 @@ class TestTaskAssignmentClean:
 @pytest.mark.django_db
 class TestModelStringMethods:
     def test_team_str(self, team_x14):
-        assert str(team_x14) == "Vido X14-1"
+        assert str(team_x14) == "Demo X14-1"
 
     def test_player_str(self, player):
         assert str(player) == "John Doe"
@@ -245,7 +245,7 @@ class TestModelStringMethods:
             time=dt.time(14, 0),
             court=Game.Court.COURT_1,
         )
-        assert str(game) == "Vido X14-1 vs Opponent (2025-10-01)"
+        assert str(game) == "Demo X14-1 vs Opponent (2025-10-01)"
 
     def test_task_str(self, task):
         assert "Scorer" in str(task)

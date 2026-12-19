@@ -21,14 +21,14 @@ class TestTeamViewSet:
     def test_create_team(self, api_client):
         response = api_client.post(
             "/api/teams/",
-            {"name": "Vido X14-2", "age_category": Team.AgeCategory.X14},
+            {"name": "Demo X14-2", "age_category": Team.AgeCategory.X14},
             format="json",
         )
         assert response.status_code == 201
         body = response.json()
-        assert body["name"] == "Vido X14-2"
+        assert body["name"] == "Demo X14-2"
         assert body["age_category"] == Team.AgeCategory.X14
-        assert Team.objects.filter(name="Vido X14-2").exists()
+        assert Team.objects.filter(name="Demo X14-2").exists()
 
     def test_create_team_requires_name(self, api_client):
         response = api_client.post(
@@ -39,12 +39,12 @@ class TestTeamViewSet:
     def test_update_team(self, api_client, team_x14):
         response = api_client.patch(
             f"/api/teams/{team_x14.id}/",
-            {"name": "Vido X14-Renamed"},
+            {"name": "Demo X14-Renamed"},
             format="json",
         )
         assert response.status_code == 200
         team_x14.refresh_from_db()
-        assert team_x14.name == "Vido X14-Renamed"
+        assert team_x14.name == "Demo X14-Renamed"
 
     def test_delete_team(self, api_client, team_x14):
         response = api_client.delete(f"/api/teams/{team_x14.id}/")
@@ -140,7 +140,7 @@ class TestSeasonViewSet:
         body = response.content.decode()
         assert "date,time,court" in body
         assert "John Doe" in body
-        assert "Vido X14-1" in body
+        assert "Demo X14-1" in body
 
     def test_export_pdf(self, api_client, season, team_x14, player):
         from datetime import date, time
@@ -195,7 +195,7 @@ class TestSeasonViewSet:
         assert "BEGIN:VCALENDAR" in body
         assert "BEGIN:VEVENT" in body
         assert "END:VCALENDAR" in body
-        assert "Tafelen (Scorer) Vido X14-1 vs Opponent" in body
+        assert "Tafelen (Scorer) Demo X14-1 vs Opponent" in body
 
     def _make_one_game_per_half(self, season, team_x14, player):
         """Create a half-1 and a half-2 game, each with an assigned scorer."""
@@ -401,7 +401,7 @@ class TestSeasonViewSet:
         assert "BEGIN:VEVENT" in body
         assert "END:VCALENDAR" in body
         # Single event for the game
-        assert "Vido X14-1 vs Opponent" in body
+        assert "Demo X14-1 vs Opponent" in body
         # Event carries a deterministic UID and a UTC timestamp
         # (14:00 club time, CEST/UTC+2 -> 12:00Z).
         assert f"UID:game-{game.pk}@hoops-planner" in body
@@ -434,7 +434,7 @@ class TestSeasonViewSet:
         response = anon_client.get(url)
         assert response.status_code == 200
         body = response.content.decode("utf-8")
-        assert "Tafelen (Scorer) Vido X14-1 vs Opponent" in body
+        assert "Tafelen (Scorer) Demo X14-1 vs Opponent" in body
         # Task-specific events key their UID on the task
         assert f"UID:task-{task.pk}@hoops-planner" in body
         # Filename should include the label
@@ -508,7 +508,7 @@ class TestPlayerEligibleViewAction:
 class TestGameViewSet:
     def test_list_games_without_season_filter(self, api_client, season):
         team = Team.objects.create(
-            name="Vido X14-1",
+            name="Demo X14-1",
             age_category=Team.AgeCategory.X14,
         )
         Game.objects.create(
@@ -538,7 +538,7 @@ class TestGameViewSet:
 
     def test_list_games_with_season_filter(self, api_client, season):
         team = Team.objects.create(
-            name="Vido X14-1",
+            name="Demo X14-1",
             age_category=Team.AgeCategory.X14,
         )
         Game.objects.create(
@@ -600,7 +600,7 @@ class TestGameViewSet:
         # Task on another team's game, on a date with no game for the
         # player's own team → counts double
         other_team = Team.objects.create(
-            name="Vido X14-2",
+            name="Demo X14-2",
             age_category=Team.AgeCategory.X14,
         )
         game = Game.objects.create(
@@ -628,7 +628,7 @@ class TestGameViewSet:
         self, api_client, player, season
     ):
         other_team = Team.objects.create(
-            name="Vido X14-2",
+            name="Demo X14-2",
             age_category=Team.AgeCategory.X14,
         )
         game = Game.objects.create(
@@ -660,7 +660,7 @@ class TestGameViewSet:
     ):
         """A valid assignment carries conflict_reason=None."""
         other_team = Team.objects.create(
-            name="Vido X14-2",
+            name="Demo X14-2",
             age_category=Team.AgeCategory.X14,
         )
         game = Game.objects.create(
@@ -690,7 +690,7 @@ class TestGameViewSet:
         """An assignment invalidated by a roster/schedule change carries the
         human-readable reason."""
         other_team = Team.objects.create(
-            name="Vido X14-2",
+            name="Demo X14-2",
             age_category=Team.AgeCategory.X14,
         )
         game = Game.objects.create(
@@ -734,7 +734,7 @@ class TestGameViewSet:
         # The player referees another team's game at 17:15 while their own
         # team also plays at 11:15 on the same date → two games that day.
         other_team = Team.objects.create(
-            name="Vido X14-2",
+            name="Demo X14-2",
             age_category=Team.AgeCategory.X14,
         )
         Game.objects.create(
@@ -772,7 +772,7 @@ class TestGameViewSet:
     ):
         # The player's own team has no game on the task's date → single game.
         other_team = Team.objects.create(
-            name="Vido X14-2",
+            name="Demo X14-2",
             age_category=Team.AgeCategory.X14,
         )
         game = Game.objects.create(
@@ -803,7 +803,7 @@ class TestGameViewSet:
         # the 2h adjacent window, so they are "already at the gym" and the
         # two-games indicator must NOT fire.
         other_team = Team.objects.create(
-            name="Vido X14-2",
+            name="Demo X14-2",
             age_category=Team.AgeCategory.X14,
         )
         Game.objects.create(
@@ -842,7 +842,7 @@ class TestTaskViewSet:
     def test_filters_by_game(self, api_client, task, season):
         # A task on another game must not appear in the filtered list
         other_team = Team.objects.create(
-            name="Vido X14-3",
+            name="Demo X14-3",
             age_category=Team.AgeCategory.X14,
         )
         other_game = Game.objects.create(
@@ -1042,7 +1042,7 @@ class TestPlayerStatsEndpoint:
 class TestSeasonStatsEndpoint:
     def test_season_stats(self, api_client, season):
         team = Team.objects.create(
-            name="Vido X14-1",
+            name="Demo X14-1",
             age_category=Team.AgeCategory.X14,
         )
         player = Player.objects.create(
@@ -1105,7 +1105,7 @@ class TestSeasonStatsEndpoint:
     def test_stats_conflict_count(self, api_client, season, team_x14):
         """The season stats expose how many assignments are in conflict."""
         other_team = Team.objects.create(
-            name="Vido X10-1",
+            name="Demo X10-1",
             age_category=Team.AgeCategory.X10,
         )
         game = Game.objects.create(
@@ -1146,7 +1146,7 @@ class TestSeasonStatsEndpoint:
 class TestSeasonLeaderboardEndpoint:
     def test_leaderboard(self, api_client, season):
         team = Team.objects.create(
-            name="Vido X14-1",
+            name="Demo X14-1",
             age_category=Team.AgeCategory.X14,
         )
         player = Player.objects.create(
@@ -1232,14 +1232,14 @@ class TestExportMembersEndpoint:
         body = response.content.decode()
         header = body.splitlines()[0]
         assert header.startswith("first_name,last_name,team,is_coach")
-        assert "John,Doe,Vido X14-1,False,NONE" in body
+        assert "John,Doe,Demo X14-1,False,NONE" in body
 
     def test_export_round_trip_reimports(self, api_client, team_x14, player, referee):
         """The exported CSV must be re-importable without creating duplicates."""
         from hoops_planner.core.services.importers import import_members
 
         # Give the coach an extra coached team so the column is exercised.
-        other = Team.objects.create(name="Vido X16-1", age_category="X16")
+        other = Team.objects.create(name="Demo X16-1", age_category="X16")
         referee.coached_teams.add(other)
 
         csv_text = api_client.get("/api/players/export_members/").content.decode()
@@ -1253,7 +1253,7 @@ class TestExportMembersEndpoint:
         # Coached teams survived the round trip.
         reimported = Player.objects.get(first_name="Jane")
         assert list(reimported.coached_teams.values_list("name", flat=True)) == [
-            "Vido X16-1"
+            "Demo X16-1"
         ]
 
     def test_export_then_import_endpoint_round_trip(self, api_client):
@@ -1263,9 +1263,9 @@ class TestExportMembersEndpoint:
         paste it into the Import Members modal. Uses a realistic roster with
         coaches, coached teams, exemptions, and varied certifications.
         """
-        t_x14 = Team.objects.create(name="Vido X14-1", age_category="X14")
-        t_x10 = Team.objects.create(name="Vido X10-1", age_category="X10")
-        t_vse = Team.objects.create(name="Vido VSE1", age_category="VSE")
+        t_x14 = Team.objects.create(name="Demo X14-1", age_category="X14")
+        t_x10 = Team.objects.create(name="Demo X10-1", age_category="X10")
+        t_vse = Team.objects.create(name="Demo VSE1", age_category="VSE")
 
         coach = Player.objects.create(
             first_name="Luc",
@@ -1335,17 +1335,17 @@ class TestExportMembersEndpoint:
 @pytest.mark.django_db
 class TestSettingsEndpoint:
     def test_list_returns_all_teams(self, api_client):
-        Team.objects.create(name="Vido X14-1", age_category="X14")
-        Team.objects.create(name="Vido X10-1", age_category="X10")
+        Team.objects.create(name="Demo X14-1", age_category="X14")
+        Team.objects.create(name="Demo X10-1", age_category="X10")
         response = api_client.get("/api/settings/")
         assert response.status_code == 200
         data = response.json()
         team_names = {row["name"] for row in data}
-        assert "Vido X14-1" in team_names
-        assert "Vido X10-1" in team_names
+        assert "Demo X14-1" in team_names
+        assert "Demo X10-1" in team_names
 
     def test_update_changes_settings(self, api_client):
-        team = Team.objects.create(name="Vido X14-1", age_category="X14")
+        team = Team.objects.create(name="Demo X14-1", age_category="X14")
         response = api_client.put(
             f"/api/settings/{team.id}/",
             {"required_referees": 3, "requires_24_second_operator": True},
@@ -1373,7 +1373,7 @@ class TestAvailabilityEndpoint:
 
     def test_lists_away_games_with_unavailable_members(self, api_client, season):
         away_team = Team.objects.create(
-            name="Vido X14-1",
+            name="Demo X14-1",
             age_category=Team.AgeCategory.X14,
         )
         Player.objects.create(
@@ -1382,7 +1382,7 @@ class TestAvailabilityEndpoint:
         Player.objects.create(first_name="John", last_name="Smith", team=away_team)
         # A coach of another team who also coaches the away team
         other_team = Team.objects.create(
-            name="Vido X10-1", age_category=Team.AgeCategory.X10
+            name="Demo X10-1", age_category=Team.AgeCategory.X10
         )
         cross_coach = Player.objects.create(
             first_name="Coach", last_name="Karlos", team=other_team, is_coach=True
@@ -1417,7 +1417,7 @@ class TestAvailabilityEndpoint:
         assert day["date"] == "2025-10-01"
         assert len(day["away_games"]) == 1
         game = day["away_games"][0]
-        assert game["team"]["name"] == "Vido X14-1"
+        assert game["team"]["name"] == "Demo X14-1"
         assert game["opponent"] == "Opponent A"
         # Jane (player+coach), John (player), Coach Karlos (coaches away team)
         assert game["member_count"] == 3
@@ -1438,11 +1438,11 @@ class TestSeasonConflictsEndpoint:
     def test_conflict_detected(self, api_client, season):
         """Away game on same day should trigger a conflict."""
         team_a = Team.objects.create(
-            name="Vido X14-1",
+            name="Demo X14-1",
             age_category=Team.AgeCategory.X14,
         )
         team_b = Team.objects.create(
-            name="Vido X10-1",
+            name="Demo X10-1",
             age_category=Team.AgeCategory.X10,
         )
         player = Player.objects.create(
@@ -1494,11 +1494,11 @@ class TestSeasonConflictsEndpoint:
     def test_conflict_response_fields(self, api_client, season):
         """Conflict response should contain all expected fields."""
         team_a = Team.objects.create(
-            name="Vido X14-1",
+            name="Demo X14-1",
             age_category=Team.AgeCategory.X14,
         )
         team_b = Team.objects.create(
-            name="Vido X10-1",
+            name="Demo X10-1",
             age_category=Team.AgeCategory.X10,
         )
         player = Player.objects.create(
@@ -1572,11 +1572,11 @@ class TestTaskSuggestionsEndpoint:
     def test_suggestions(self, api_client, season):
         """Get candidate suggestions for a task."""
         team_a = Team.objects.create(
-            name="Vido X14-1",
+            name="Demo X14-1",
             age_category=Team.AgeCategory.X14,
         )
         team_b = Team.objects.create(
-            name="Vido X10-1",
+            name="Demo X10-1",
             age_category=Team.AgeCategory.X10,
         )
         Player.objects.create(
@@ -1610,11 +1610,11 @@ class TestTaskSuggestionsEndpoint:
     def test_candidate_details(self, api_client, season):
         """Get detailed candidate info."""
         team_a = Team.objects.create(
-            name="Vido X14-1",
+            name="Demo X14-1",
             age_category=Team.AgeCategory.X14,
         )
         team_b = Team.objects.create(
-            name="Vido X10-1",
+            name="Demo X10-1",
             age_category=Team.AgeCategory.X10,
         )
         Player.objects.create(
@@ -1650,11 +1650,11 @@ class TestTaskSuggestionsEndpoint:
     def test_team_eligibility(self, api_client, season):
         """Get team eligibility data."""
         team_a = Team.objects.create(
-            name="Vido X14-1",
+            name="Demo X14-1",
             age_category=Team.AgeCategory.X14,
         )
         team_b = Team.objects.create(
-            name="Vido X10-1",
+            name="Demo X10-1",
             age_category=Team.AgeCategory.X10,
         )
         Player.objects.create(
@@ -1694,11 +1694,13 @@ class TestSiteConfig:
         """GET is public (no auth needed) and returns club_name + gym settings."""
         from hoops_planner.core.models import SiteConfig
 
-        SiteConfig.objects.update_or_create(pk=1, defaults={"club_name": "BC Vido"})
+        SiteConfig.objects.update_or_create(
+            pk=1, defaults={"club_name": "Demo Basketball Club"}
+        )
         response = client.get("/api/site-config/")
         assert response.status_code == 200
         data = response.json()
-        assert data["club_name"] == "BC Vido"
+        assert data["club_name"] == "Demo Basketball Club"
         assert data["gym_game_duration_minutes"] == 90
         assert data["gym_margin_before_minutes"] == 30
         assert data["gym_margin_after_minutes"] == 15
@@ -1716,15 +1718,15 @@ class TestSiteConfig:
         """Authenticated PUT updates the club name."""
         response = api_client.put(
             "/api/site-config/",
-            {"club_name": "Vido Basketball"},
+            {"club_name": "Demo Basketball"},
             format="json",
         )
         assert response.status_code == 200
-        assert response.json()["club_name"] == "Vido Basketball"
+        assert response.json()["club_name"] == "Demo Basketball"
 
         from hoops_planner.core.models import SiteConfig
 
-        assert SiteConfig.load().club_name == "Vido Basketball"
+        assert SiteConfig.load().club_name == "Demo Basketball"
 
     def test_put_site_config_updates_gym_settings(self, api_client):
         """Authenticated PUT updates gym reservation settings."""

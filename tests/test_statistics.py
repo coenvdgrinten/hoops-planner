@@ -60,7 +60,7 @@ class TestGetPlayerStats:
     def test_task_without_own_team_game_2x_multiplier(self, player, season):
         # Another team's game — player's team has no game on this date
         other_team = Team.objects.create(
-            name="Vido X14-2",
+            name="Demo X14-2",
             age_category=Team.AgeCategory.X14,
         )
         game = Game.objects.create(
@@ -88,7 +88,7 @@ class TestGetPlayerStats:
     def test_away_day_multiplier_fields(self, player, season):
         # Another team's game — player's team has no game on this date
         other_team = Team.objects.create(
-            name="Vido X14-2",
+            name="Demo X14-2",
             age_category=Team.AgeCategory.X14,
         )
         game = Game.objects.create(
@@ -184,7 +184,7 @@ class TestEffectiveMultiplierFor:
 
     def test_double_when_no_own_team_game_that_date(self, player, season):
         other_team = Team.objects.create(
-            name="Vido X14-2",
+            name="Demo X14-2",
             age_category=Team.AgeCategory.X14,
         )
         Game.objects.create(
@@ -201,7 +201,7 @@ class TestEffectiveMultiplierFor:
     def test_counts_coached_teams(self, player, team_x14, season):
         # A different team the player coaches also makes the day "own"
         coached = Team.objects.create(
-            name="Vido X10-2",
+            name="Demo X10-2",
             age_category=Team.AgeCategory.X10,
         )
         player.coached_teams.add(coached)
@@ -230,7 +230,7 @@ class TestGetSeasonStats:
 
     def test_fill_rate_calculation(self, season):
         team = Team.objects.create(
-            name="Vido X14-1",
+            name="Demo X14-1",
             age_category=Team.AgeCategory.X14,
         )
         player = Player.objects.create(
@@ -262,7 +262,7 @@ class TestGetSeasonStats:
 
     def test_open_task_slots(self, season):
         team = Team.objects.create(
-            name="Vido X14-1",
+            name="Demo X14-1",
             age_category=Team.AgeCategory.X14,
         )
         player = Player.objects.create(
@@ -312,11 +312,11 @@ class TestGetSeasonStats:
     def test_conflict_count_zero_when_valid(self, season):
         """A fully valid schedule reports no conflicts."""
         team_a = Team.objects.create(
-            name="Vido X14-1",
+            name="Demo X14-1",
             age_category=Team.AgeCategory.X14,
         )
         team_b = Team.objects.create(
-            name="Vido X10-1",
+            name="Demo X10-1",
             age_category=Team.AgeCategory.X10,
         )
         player = Player.objects.create(
@@ -346,11 +346,11 @@ class TestGetSeasonStats:
     def test_conflict_count_after_schedule_change(self, season):
         """Conflicts created by a schedule change are counted."""
         team_a = Team.objects.create(
-            name="Vido X14-1",
+            name="Demo X14-1",
             age_category=Team.AgeCategory.X14,
         )
         team_b = Team.objects.create(
-            name="Vido X10-1",
+            name="Demo X10-1",
             age_category=Team.AgeCategory.X10,
         )
         player = Player.objects.create(
@@ -391,7 +391,7 @@ class TestGetSeasonStats:
 
     def test_by_task_type(self, season):
         team = Team.objects.create(
-            name="Vido X14-1",
+            name="Demo X14-1",
             age_category=Team.AgeCategory.X14,
         )
         game = Game.objects.create(
@@ -421,7 +421,7 @@ class TestGetSeasonStats:
 
     def test_per_team(self, season):
         team = Team.objects.create(
-            name="Vido X14-1",
+            name="Demo X14-1",
             age_category=Team.AgeCategory.X14,
         )
         player = Player.objects.create(
@@ -446,13 +446,13 @@ class TestGetSeasonStats:
         TaskAssignment.objects.create(player=player, task=task)
 
         stats = get_season_stats(season)
-        assert stats["per_team"]["Vido X14-1"]["games"] == 1
-        assert stats["per_team"]["Vido X14-1"]["assignments"] == 1
+        assert stats["per_team"]["Demo X14-1"]["games"] == 1
+        assert stats["per_team"]["Demo X14-1"]["assignments"] == 1
 
     def test_per_team_attributes_away_games_to_travelling_team(self, season):
         # For an away game, own_team holds the club's travelling team.
         travelling = Team.objects.create(
-            name="Vido X14-Away",
+            name="Demo X14-Away",
             age_category=Team.AgeCategory.X14,
         )
         game = Game.objects.create(
@@ -472,8 +472,8 @@ class TestGetSeasonStats:
 
         stats = get_season_stats(season)
         # The fixture must be attributed to the travelling team, not the opponent.
-        assert stats["per_team"]["Vido X14-Away"]["games"] == 1
-        assert "Vido X14-Away" in stats["per_team"]
+        assert stats["per_team"]["Demo X14-Away"]["games"] == 1
+        assert "Demo X14-Away" in stats["per_team"]
 
 
 @pytest.mark.django_db
@@ -554,7 +554,7 @@ class TestGetLeaderboard:
 
     def test_sorted_by_effective_tasks(self, season):
         team = Team.objects.create(
-            name="Vido X14-1",
+            name="Demo X14-1",
             age_category=Team.AgeCategory.X14,
         )
         # Player with task on own team game (1x)
@@ -581,7 +581,7 @@ class TestGetLeaderboard:
 
         # Player with task on away day (2x)
         other_team = Team.objects.create(
-            name="Vido X14-2",
+            name="Demo X14-2",
             age_category=Team.AgeCategory.X14,
         )
         player_b = Player.objects.create(
@@ -612,7 +612,7 @@ class TestGetLeaderboard:
 
     def test_excludes_coaches(self, season):
         team = Team.objects.create(
-            name="Vido X14-1",
+            name="Demo X14-1",
             age_category=Team.AgeCategory.X14,
         )
         coach = Player.objects.create(
@@ -642,7 +642,7 @@ class TestGetLeaderboard:
 
     def test_respects_top_limit(self, season):
         team = Team.objects.create(
-            name="Vido X14-1",
+            name="Demo X14-1",
             age_category=Team.AgeCategory.X14,
         )
         players = []
@@ -720,7 +720,7 @@ class TestCustomTaskMultiplier:
     def test_away_day_custom_multiplier_composes(self, player, season):
         # Away day (base 2x) with a 2x task: effective 4.0
         other_team = Team.objects.create(
-            name="Vido X14-2", age_category=Team.AgeCategory.X14
+            name="Demo X14-2", age_category=Team.AgeCategory.X14
         )
         self._make_task(player, season, other_team, 2.0)
         stats = get_player_stats(player)
@@ -730,7 +730,7 @@ class TestCustomTaskMultiplier:
 
     def test_fractional_multiplier(self, player, season):
         other_team = Team.objects.create(
-            name="Vido X14-2", age_category=Team.AgeCategory.X14
+            name="Demo X14-2", age_category=Team.AgeCategory.X14
         )
         self._make_task(player, season, other_team, 1.5)
         stats = get_player_stats(player)

@@ -33,7 +33,7 @@ def import_schedule(
     Optional CSV columns:
     half — 1 or 2 (defaults to 1)
     game_type — "HOME" or "AWAY" (defaults to "HOME")
-    location — venue name (defaults to "Den Ekkerman")
+    location — venue name (defaults to "Demo Arena")
 
     Parameters
     ----------
@@ -86,9 +86,9 @@ def import_schedule(
 
         location_raw = row.get("location")
         if location_raw is not None:
-            location_value = location_raw.strip() or "Den Ekkerman"
+            location_value = location_raw.strip() or "Demo Arena"
         else:
-            location_value = "Den Ekkerman"
+            location_value = "Demo Arena"
 
         # Build game data from CSV. The CSV columns are home_team/away_team,
         # but the model fields are own_team/opponent.
@@ -228,7 +228,7 @@ def _ensure_task_slots(game: Game) -> int:
 
 
 def _infer_age_category(team_name: str) -> str:
-    """Infer the age category from a team name like 'Vido X14-1'.
+    """Infer the age category from a team name like 'Demo X14-1'.
 
     Handles team names with trailing digits (e.g., 'VSE1', 'MSE1') by allowing
     optional digits after non-numeric category codes.

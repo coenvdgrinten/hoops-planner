@@ -31,12 +31,14 @@ from hoops_planner.core.models import (
     Game,
     GymReservation,
     Player,
+    ScheduleVersion,
     Season,
     TaskAssignment,
     Team,
 )
 from hoops_planner.core.services.eligibility import get_eligible_players
 from hoops_planner.core.services.importers import import_schedule
+from hoops_planner.core.services.schedule_versions import save_version
 
 # ---------------------------------------------------------------------------
 # Fixed demo identifiers
@@ -47,8 +49,8 @@ ADMIN_PASSWORD = "admin"
 
 # Each demo account's password equals its username.
 DEMO_USERS: list[dict[str, str]] = [
-    {"username": "planner", "password": "planner", "email": "planner@bcvido.example"},
-    {"username": "coach", "password": "coach", "email": "coach@bcvido.example"},
+    {"username": "planner", "password": "planner", "email": "planner@example.com"},
+    {"username": "coach", "password": "coach", "email": "coach@example.com"},
 ]
 
 # The single season that gets (re)built on every run.
@@ -57,127 +59,128 @@ DEMO_SEASONS = ["2025-2026"]
 # 12 teams across mixed age categories. Kids teams (X10/X12) use
 # parent_responsible so parents fill scorer/timer roles.
 TEAMS: list[dict[str, str | bool]] = [
-    {"name": "Vido X10-1", "age_category": "X10", "parent_responsible": True},
-    {"name": "Vido X10-2", "age_category": "X10", "parent_responsible": True},
-    {"name": "Vido X12-1", "age_category": "X12", "parent_responsible": True},
-    {"name": "Vido X14-1", "age_category": "X14"},
-    {"name": "Vido X14-2", "age_category": "X14"},
-    {"name": "Vido X16-1", "age_category": "X16"},
-    {"name": "Vido M16-1", "age_category": "M16"},
-    {"name": "Vido M18-1", "age_category": "M18"},
-    {"name": "Vido M22-1", "age_category": "M22"},
-    {"name": "Vido VSE1", "age_category": "VSE"},
-    {"name": "Vido VSE2", "age_category": "VSE"},
-    {"name": "Vido MSE1", "age_category": "MSE"},
+    {"name": "Demo X10-1", "age_category": "X10", "parent_responsible": True},
+    {"name": "Demo X10-2", "age_category": "X10", "parent_responsible": True},
+    {"name": "Demo X12-1", "age_category": "X12", "parent_responsible": True},
+    {"name": "Demo X14-1", "age_category": "X14"},
+    {"name": "Demo X14-2", "age_category": "X14"},
+    {"name": "Demo X16-1", "age_category": "X16"},
+    {"name": "Demo M16-1", "age_category": "M16"},
+    {"name": "Demo M18-1", "age_category": "M18"},
+    {"name": "Demo M22-1", "age_category": "M22"},
+    {"name": "Demo VSE1", "age_category": "VSE"},
+    {"name": "Demo VSE2", "age_category": "VSE"},
+    {"name": "Demo MSE1", "age_category": "MSE"},
 ]
 
 # Per-team roster. Each entry: (first_name, last_name, is_coach, cert).
 # Adult teams carry certified referees (F / SENIOR) so referee tasks have
 # eligible candidates.
 ROSTERS: dict[str, list[tuple[str, str, bool, str]]] = {
-    "Vido X10-1": [
-        ("John", "Doe", True, "NONE"),
-        ("Jack", "Smith", False, "NONE"),
-        ("Peter", "Brown", False, "NONE"),
-        ("Luke", "Wilson", False, "NONE"),
-        ("Louis", "Taylor", False, "NONE"),
+    "Demo X10-1": [
+        ("Michael", "Jordan", True, "NONE"),
+        ("LeBron", "James", False, "NONE"),
+        ("Stephen", "Curry", False, "NONE"),
+        ("Kevin", "Durant", False, "NONE"),
+        ("Giannis", "Antetokounmpo", False, "NONE"),
     ],
-    "Vido X10-2": [
-        ("Mike", "Johnson", True, "NONE"),
-        ("Eli", "Miller", False, "NONE"),
-        ("Noah", "Davis", False, "NONE"),
-        ("Sam", "Moore", False, "NONE"),
-        ("Liam", "Clark", False, "NONE"),
+    "Demo X10-2": [
+        ("Magic", "Johnson", True, "NONE"),
+        ("Lonzo", "Ball", False, "NONE"),
+        ("Anthony", "Davis", False, "NONE"),
+        ("Ja", "Morant", False, "NONE"),
+        ("Buddy", "Hield", False, "NONE"),
     ],
-    "Vido X12-1": [
-        ("Finn", "Lewis", True, "NONE"),
-        ("Tom", "Walker", False, "NONE"),
-        ("Julian", "Hall", False, "NONE"),
-        ("Max", "Allen", False, "NONE"),
-        ("Dan", "Young", False, "NONE"),
+    "Demo X12-1": [
+        ("Kobe", "Bryant", True, "NONE"),
+        ("Tim", "Duncan", False, "NONE"),
+        ("Dirk", "Nowitzki", False, "NONE"),
+        ("Joel", "Embiid", False, "NONE"),
+        ("Nikola", "Jokić", False, "NONE"),
     ],
-    "Vido X14-1": [
-        ("Barry", "King", True, "NONE"),
-        ("Tim", "Scott", False, "NONE"),
-        ("Sven", "Green", False, "T1"),
-        ("Jelle", "Adams", False, "T1"),
-        ("Ruben", "Baker", False, "T3"),
+    "Demo X14-1": [
+        ("Charles", "Barkley", True, "NONE"),
+        ("Luka", "Dončić", False, "NONE"),
+        ("Kyrie", "Irving", False, "T1"),
+        ("James", "Harden", False, "T1"),
+        ("Devin", "Booker", False, "T3"),
     ],
-    "Vido X14-2": [
-        ("Wout", "Nelson", True, "NONE"),
-        ("Dries", "Carter", False, "NONE"),
-        ("Matt", "Mitchell", False, "NONE"),
-        ("Stan", "Turner", False, "T1"),
-        ("Lars", "Robinson", False, "T4"),
+    "Demo X14-2": [
+        ("Kawhi", "Leonard", True, "NONE"),
+        ("Vince", "Carter", False, "NONE"),
+        ("Damian", "Lillard", False, "NONE"),
+        ("Bradley", "Beal", False, "T1"),
+        ("Domantas", "Sabonis", False, "T4"),
     ],
-    "Vido X16-1": [
-        ("Annie", "Campbell", True, "NONE"),
-        ("Iris", "Parker", False, "NONE"),
-        ("Fay", "Evans", False, "NONE"),
-        ("Saskia", "Edwards", False, "NONE"),
-        ("Imke", "Collins", False, "F"),
+    "Demo X16-1": [
+        ("Sue", "Bird", True, "NONE"),
+        ("Breanna", "Stewart", False, "NONE"),
+        ("Napheesa", "Collier", False, "NONE"),
+        ("A'ja", "Wilson", False, "NONE"),
+        ("Sabrina", "Ionescu", False, "F"),
     ],
-    "Vido M16-1": [
-        ("Rick", "Stewart", True, "NONE"),
-        ("Michael", "Flores", False, "NONE"),
-        ("Coen", "Morris", False, "NONE"),
-        ("Dani", "Rivera", False, "NONE"),
-        ("Jan", "Cook", False, "F"),
+    "Demo M16-1": [
+        ("Larry", "Bird", True, "NONE"),
+        ("Manu", "Ginobili", False, "NONE"),
+        ("Paul", "Pierce", False, "NONE"),
+        ("Diana", "Taurasi", False, "NONE"),
+        ("Steve", "Nash", False, "F"),
     ],
-    "Vido M18-1": [
-        ("Ray", "Rogers", True, "NONE"),
-        ("Kyle", "Morgan", False, "NONE"),
-        ("Lauren", "Peterson", False, "NONE"),
-        ("Ian", "Cooper", False, "NONE"),
-        ("Milan", "Reed", False, "SENIOR"),
-        ("Emre", "Bailey", False, "F"),
+    "Demo M18-1": [
+        ("Allen", "Iverson", True, "NONE"),
+        ("Dwyane", "Wade", False, "NONE"),
+        ("Maya", "Moore", False, "NONE"),
+        ("Chris", "Paul", False, "NONE"),
+        ("Trae", "Young", False, "SENIOR"),
+        ("Bam", "Adebayo", False, "F"),
     ],
-    "Vido M22-1": [
-        ("Sam", "Bell", True, "NONE"),
-        ("Skip", "Gomez", False, "NONE"),
-        ("Bram", "Kelly", False, "NONE"),
-        ("Guus", "Howard", False, "NONE"),
-        ("Nik", "Ward", False, "SENIOR"),
-        ("Davis", "Torres", False, "F"),
+    "Demo M22-1": [
+        ("Shaquille", "O'Neal", True, "NONE"),
+        ("Patrick", "Ewing", False, "NONE"),
+        ("Alonzo", "Mourning", False, "NONE"),
+        ("Reggie", "Miller", False, "NONE"),
+        ("Hakeem", "Olajuwon", False, "SENIOR"),
+        ("Karl-Anthony", "Towns", False, "F"),
     ],
-    "Vido VSE1": [
-        ("Sonya", "Gray", True, "NONE"),
-        ("Tara", "Ramirez", False, "NONE"),
-        ("Hank", "James", False, "F"),
-        ("Saskia", "Watson", False, "F"),
-        ("Iris", "Brooks", False, "SENIOR"),
+    "Demo VSE1": [
+        ("Elena", "Delle Donne", True, "NONE"),
+        ("Jonquel", "Jones", False, "NONE"),
+        ("Yao", "Ming", False, "F"),
+        ("Candace", "Parker", False, "F"),
+        ("Tamika", "Catchings", False, "SENIOR"),
     ],
-    "Vido VSE2": [
-        ("Annie", "Campbell", True, "NONE"),
-        ("Fay", "Evans", False, "NONE"),
-        ("Saskia", "Edwards", False, "F"),
-        ("Imke", "Collins", False, "F"),
-        ("Hank", "James", False, "SENIOR"),
+    "Demo VSE2": [
+        ("Sue", "Bird", True, "NONE"),
+        ("Napheesa", "Collier", False, "NONE"),
+        ("A'ja", "Wilson", False, "F"),
+        ("Sabrina", "Ionescu", False, "F"),
+        ("Yao", "Ming", False, "SENIOR"),
     ],
-    "Vido MSE1": [
-        ("Rick", "Stewart", True, "NONE"),
-        ("Michael", "Flores", False, "NONE"),
-        ("Coen", "Morris", False, "SENIOR"),
-        ("Dani", "Rivera", False, "F"),
-        ("Tom", "Price", False, "F"),
+    "Demo MSE1": [
+        ("Larry", "Bird", True, "NONE"),
+        ("Manu", "Ginobili", False, "NONE"),
+        ("Paul", "Pierce", False, "SENIOR"),
+        ("Diana", "Taurasi", False, "F"),
+        ("Tracy", "McGrady", False, "F"),
     ],
 }
 
-# Opponent clubs used to fill the schedules.
+# Opponent "clubs" used to fill the schedules — deliberately real NBA
+# franchises, so demo data never points at an actual basketball club.
 OPPONENTS = [
-    "Achilles '71",
-    "BC Roeselare",
-    "Trajanum",
-    "Almonte",
-    "Attacus",
-    "BC Knokke",
-    "BC Ieper",
-    "BC Tongeren",
-    "Jumping Giants",
-    "Tantalus",
-    "BC Oostende",
-    "Rush",
-    "Belair",
+    "Atlanta Hawks",
+    "Boston Celtics",
+    "Chicago Bulls",
+    "Cleveland Cavaliers",
+    "Dallas Mavericks",
+    "Denver Nuggets",
+    "Golden State Warriors",
+    "Houston Rockets",
+    "Los Angeles Lakers",
+    "Memphis Grizzlies",
+    "Miami Heat",
+    "Milwaukee Bucks",
+    "Phoenix Suns",
 ]
 
 # Match days for the demo season (ISO dates).
@@ -209,6 +212,7 @@ def seed_demo_data() -> dict[str, object]:
     games_created = _ensure_schedules()
     assignments_created = _seed_assignments()
     reservations_created = _seed_gym_reservations()
+    versions_created, replacements = _seed_version_examples()
     return {
         "users": User.objects.count(),
         "teams": Team.objects.count(),
@@ -220,6 +224,8 @@ def seed_demo_data() -> dict[str, object]:
         "assignments_created_this_run": assignments_created,
         "gym_reservations": GymReservation.objects.count(),
         "gym_reservations_created_this_run": reservations_created,
+        "schedule_versions_created_this_run": versions_created,
+        "replacement_tasks": replacements,
         "demo_seasons": DEMO_SEASONS,
         "credentials": [
             {"username": u["username"], "password": u["password"]} for u in DEMO_USERS
@@ -430,3 +436,46 @@ def _seed_gym_reservations() -> int:
         GymReservation.objects.create(season=season, **spec)
         count += 1
     return count
+
+
+def _seed_version_examples() -> tuple[int, int]:
+    """Seed schedule versions and one replacement flag.
+
+    Gives the version browser and the replacement flow ready-made demo data:
+
+    * v1 “Initial schedule” snapshots the board right after seeding.
+    * One unassigned task from the LAST game of the season (outside the
+      assignment-seeding window, so it has no players yet) is flagged as
+      needing a replacement.
+    * v2 “Replacement requested” captures the distributed state.
+
+    Rebuilds deterministically: previous versions of the demo season are
+    deleted first so both runs always report two fresh numbers.
+    Returns ``(versions_created, replacement_tasks)``.
+    """
+    season = Season.objects.filter(name=DEMO_SEASONS[0]).first()
+    if season is None:
+        return 0, 0
+
+    ScheduleVersion.objects.filter(season=season).delete()
+
+    created = 0
+    result = save_version(season, note="Initial schedule")
+    created += int(result.saved)
+
+    # Flag exactly one empty-but-needs-replacement task: the first slot of
+    # the chronologically last game of the season.
+    last_game = (
+        Game.objects.filter(season=season).order_by("-date", "-time", "-court").first()
+    )
+    replacements = 0
+    if last_game is not None:
+        task = last_game.tasks.order_by("id").first()
+        if task is not None and not task.assignments.exists():
+            task.needs_replacement = True
+            task.save(update_fields=["needs_replacement"])
+            replacements = 1
+
+    result = save_version(season, note="Replacement requested")
+    created += int(result.saved)
+    return created, replacements

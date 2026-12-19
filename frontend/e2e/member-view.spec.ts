@@ -112,11 +112,11 @@ test.describe("Member View", () => {
     await openMembers(page);
 
     await page.getByRole("button", { name: "+ Add Team" }).click();
-    await page.getByLabel("Team name").fill("Vido X99-New");
+    await page.getByLabel("Team name").fill("Demo X99-New");
     // The add-team form is the only visible team-edit-form at this point
     await page.locator("form, div").filter({ has: page.getByLabel("Team name") }).getByRole("button", { name: "Save" }).click();
 
-    await expect(page.getByTestId(/^team-header-\d+$/).filter({ hasText: "Vido X99-New" })).toBeVisible();
+    await expect(page.getByTestId(/^team-header-\d+$/).filter({ hasText: "Demo X99-New" })).toBeVisible();
   });
 
   test("edits a team name", async ({ page }) => {

@@ -24,7 +24,7 @@ def season():
 @pytest.fixture
 def team_x10():
     return Team.objects.create(
-        name="Vido X10-1",
+        name="Demo X10-1",
         age_category=Team.AgeCategory.X10,
     )
 
@@ -32,7 +32,7 @@ def team_x10():
 @pytest.fixture
 def team_x14():
     return Team.objects.create(
-        name="Vido X14-1",
+        name="Demo X14-1",
         age_category=Team.AgeCategory.X14,
     )
 
@@ -40,7 +40,7 @@ def team_x14():
 @pytest.fixture
 def team_x16():
     return Team.objects.create(
-        name="Vido X16-1",
+        name="Demo X16-1",
         age_category=Team.AgeCategory.X16,
     )
 
@@ -48,7 +48,7 @@ def team_x16():
 @pytest.fixture
 def team_mse():
     return Team.objects.create(
-        name="Vido MSE1",
+        name="Demo MSE1",
         age_category=Team.AgeCategory.MSE,
     )
 
@@ -90,13 +90,13 @@ def game(season, team_x14):
     `_player_team_involved_in_game` disqualification.
     """
     own_team = Team.objects.create(
-        name="Vido X10-1",
+        name="Demo X10-1",
         age_category=Team.AgeCategory.X10,
     )
     return Game.objects.create(
         season=season,
         own_team=own_team,
-        opponent="Achilles '71",
+        opponent="Boston Celtics",
         game_type=Game.GameType.HOME,
         date=dt.date(2025, 10, 1),
         time=dt.time(14, 0),

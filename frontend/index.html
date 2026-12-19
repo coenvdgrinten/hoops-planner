@@ -24,136 +24,210 @@
   </head>
   <style>
     /* Boot splash: static markup shown while the JS bundle downloads,
-       fades out when main.tsx runs (adds .js-ready to <html>). */
+       fades out when main.tsx runs (adds .js-ready to <html>).
+       Design: club-crest emblem over faint half-court line art. Everything
+       must stay inline (no fonts/CSS files) — this renders before the bundle. */
     #splash {
       position: fixed;
       inset: 0;
       z-index: 9999;
+      overflow: hidden;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 26px;
       background: #111111;
+      font-family: "Lato", "DejaVu Sans", -apple-system, "Segoe UI", Roboto, sans-serif;
+      -webkit-user-select: none;
+      user-select: none;
       transition: opacity 0.45s ease, visibility 0.45s;
+    }
+    /* Warm vignette darkening the edges of the canvas */
+    #splash::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      background: radial-gradient(circle at 50% 45%, rgba(17, 17, 17, 0) 35%, rgba(0, 0, 0, 0.6) 100%);
+      pointer-events: none;
     }
     html.js-ready #splash {
       opacity: 0;
       visibility: hidden;
       pointer-events: none;
     }
-    .splash-stage {
-      position: relative;
-    }
-    .splash-ball {
-      width: 150px;
-      height: 150px;
-      display: block;
-      transform-origin: bottom center;
-      filter: drop-shadow(0 8px 18px rgba(234, 88, 12, 0.28));
-      animation: splash-bounce 1.6s cubic-bezier(0.36, 0, 0.64, 1) infinite;
-    }
-    /* Ground shadow stays fixed on the "floor" while the ball bounces above
-       it. It shrinks and fades as the ball rises, grows and darkens as it
-       lands — synced to the same 1.6s timeline as the bounce. */
-    .splash-shadow {
+    /* Faint half-court line art anchoring the bottom of the screen */
+    .splash-court {
       position: absolute;
-      bottom: -16px;
-      left: 50%;
-      width: 132px;
-      height: 24px;
-      margin-left: -66px;
-      border-radius: 50%;
-      background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.55) 0%, rgba(0, 0, 0, 0) 70%);
-      animation: splash-shadow 1.6s cubic-bezier(0.36, 0, 0.64, 1) infinite;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 300px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      overflow: hidden;
+      pointer-events: none;
     }
-    /* Squash-and-stretch: maximum compression happens exactly at the moment of
-       floor contact (0%/100%), then the ball springs back to normal shape and
-       travels through the air. Keyframe spacing keeps the ball fast near the
-       floor and slow near the apex, mimicking gravity. */
-    @keyframes splash-bounce {
-      0%   { transform: translateY(0)     scale(1.22, 0.78); }
-      10%  { transform: translateY(-10px) scale(0.97, 1.03); }
-      22%  { transform: translateY(-26px) scale(1, 1); }
-      50%  { transform: translateY(-42px) scale(1, 1); }
-      78%  { transform: translateY(-26px) scale(1, 1); }
-      90%  { transform: translateY(-10px) scale(1.02, 0.98); }
-      100% { transform: translateY(0)     scale(1.22, 0.78); }
+    .splash-court svg {
+      width: 100%;
+      max-width: 900px;
+      height: auto;
     }
-    @keyframes splash-shadow {
-      0%   { transform: scaleX(1);    opacity: 0.5; }
-      10%  { transform: scaleX(0.82); opacity: 0.38; }
-      22%  { transform: scaleX(0.68); opacity: 0.28; }
-      50%  { transform: scaleX(0.5);  opacity: 0.16; }
-      78%  { transform: scaleX(0.68); opacity: 0.28; }
-      90%  { transform: scaleX(0.82); opacity: 0.38; }
-      100% { transform: scaleX(1);    opacity: 0.5; }
+    /* Crest + wordmark + tagline, optically centered (sits slightly above
+       true center, matching the mockup's balance) */
+    .splash-center {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 0 16px;
+      transform: translateY(-24px);
+      animation: splash-crest-in 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    .splash-crest {
+      width: 200px;
+      height: 200px;
+      margin-bottom: 26px;
     }
     .splash-name {
-      display: flex;
-      align-items: baseline;
-      gap: 8px;
       color: #ffffff;
-      font-family: "Lato", "DejaVu Sans", -apple-system, "Segoe UI", Roboto, sans-serif;
       font-weight: 900;
-      font-size: 26px;
-      letter-spacing: 3px;
+      font-size: 24px;
+      letter-spacing: 4px;
+      margin-bottom: 8px;
     }
     .splash-name em {
       font-style: normal;
-      color: #ea580c;
-      font-size: 19px;
-      letter-spacing: 5px;
+      color: #f97316;
     }
-    .splash-bar {
-      width: 150px;
-      height: 4px;
-      border-radius: 2px;
-      background: rgba(255, 255, 255, 0.12);
-      overflow: hidden;
+    .splash-tagline {
+      color: #e0c0b1;
+      opacity: 0.7;
+      font-size: 12px;
+      letter-spacing: 1px;
     }
-    .splash-bar span {
-      display: block;
-      height: 100%;
-      border-radius: 2px;
-      background: #f97316;
-      animation: splash-load 1.6s ease-in-out infinite;
+    /* Entrance: the crest settles in with a gentle scale-up */
+    @keyframes splash-crest-in {
+      from { opacity: 0; transform: translateY(-24px) scale(0.96); }
+      to   { opacity: 1; transform: translateY(-24px) scale(1); }
     }
-    @keyframes splash-load {
-      0% { transform: translateX(-100%); }
-      100% { transform: translateX(100%); }
+    /* Crest line-draw: rings and ball strokes paint themselves in, stars pop
+       along the bottom arc, and the curved wordmark settles last. Each path
+       gets a --len (>= its real length); the dash starts fully offset and
+       animates to zero. Rings start drawing at 12 o'clock via rotation. */
+    .crest-ring,
+    .crest-seam {
+      stroke-dasharray: var(--len);
+      animation: splash-draw var(--dur, 0.6s) cubic-bezier(0.65, 0, 0.35, 1) var(--delay, 0s) both;
+    }
+    .crest-ring {
+      transform: rotate(-90deg);
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+    .crest-seam {
+      --len: 140;
+      --delay: 0.62s;
+      --dur: 0.45s;
+    }
+    @keyframes splash-draw {
+      from { stroke-dashoffset: var(--len); }
+      to   { stroke-dashoffset: 0; }
+    }
+    .crest-star {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: splash-star 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) var(--delay, 0.78s) both;
+    }
+    @keyframes splash-star {
+      from { opacity: 0; transform: scale(0); }
+      to   { opacity: var(--o, 1); transform: scale(1); }
+    }
+    .crest-text {
+      animation: splash-fade 0.45s ease-out 0.95s both;
+    }
+    @keyframes splash-fade {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+    @media (max-width: 480px) {
+      .splash-crest {
+        width: 160px;
+        height: 160px;
+      }
+      .splash-name {
+        font-size: 19px;
+        letter-spacing: 3px;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .splash-center,
+      .crest-ring,
+      .crest-seam,
+      .crest-star,
+      .crest-text {
+        animation: none;
+      }
+      .crest-ring,
+      .crest-seam {
+        stroke-dashoffset: 0;
+      }
+      .crest-star {
+        opacity: var(--o, 1);
+      }
     }
   </style>
   <body>
     <div id="root"></div>
     <div id="splash" aria-hidden="true">
-      <div class="splash-stage">
-      <div class="splash-shadow"></div>
-      <svg class="splash-ball" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <radialGradient id="ballGradSplash" cx="38%" cy="32%" r="78%">
-            <stop offset="0%" stop-color="#fdba74"/>
-            <stop offset="45%" stop-color="#f97316"/>
-            <stop offset="100%" stop-color="#ea580c"/>
-          </radialGradient>
-          <clipPath id="ballClipSplash">
-            <circle cx="512" cy="512" r="455"/>
-          </clipPath>
-        </defs>
-        <g transform="rotate(-14 512 512)">
-          <circle cx="512" cy="512" r="480" fill="url(#ballGradSplash)"/>
-          <g clip-path="url(#ballClipSplash)" fill="none" stroke="#111111" stroke-width="30" stroke-linecap="round">
-            <line x1="512" y1="32" x2="512" y2="992"/>
-            <line x1="32" y1="512" x2="992" y2="512"/>
-            <path d="M 170 172 Q 393 512 170 852"/>
-            <path d="M 854 172 Q 631 512 854 852"/>
-          </g>
-          <circle cx="512" cy="512" r="480" fill="none" stroke="#111111" stroke-width="34"/>
-        </g>
-      </svg>
+      <!-- Faint half-court line art behind the crest -->
+      <div class="splash-court">
+        <svg viewBox="0 0 1200 500" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#f97316">
+          <line x1="60" x2="1140" y1="498" y2="498" stroke-opacity="0.18" stroke-width="1.5"/>
+          <path d="M 160 498 L 160 360 A 440 440 0 0 1 1040 360 L 1040 498" stroke-opacity="0.18" stroke-width="1.5"/>
+          <rect width="280" height="288" x="460" y="210" stroke-opacity="0.18" stroke-width="1.25"/>
+          <circle cx="600" cy="210" r="95" stroke-opacity="0.18" stroke-width="1.25"/>
+          <line x1="600" x2="600" y1="48" y2="62" stroke-opacity="0.18" stroke-width="1.25"/>
+        </svg>
       </div>
-      <div class="splash-name">HOOPS <em>PLANNER</em></div>
-      <div class="splash-bar"><span></span></div>
+      <!-- Club crest badge -->
+      <div class="splash-center">
+        <svg class="splash-crest" viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg" fill="none">
+          <defs>
+            <!-- Top arc path for the curved "HOOPS PLANNER" text -->
+            <path d="M 42,120 A 78,78 0 1,1 198,120" id="splashTopArc"/>
+          </defs>
+          <!-- Double outer ring -->
+          <circle class="crest-ring" style="--len: 680" cx="120" cy="120" r="108" stroke="#f97316" stroke-width="1.75"/>
+          <circle class="crest-ring" style="--len: 616; --delay: 0.14s" cx="120" cy="120" r="98" stroke="#f97316" stroke-opacity="0.75" stroke-width="1"/>
+          <!-- Innermost ring framing the basketball -->
+          <circle class="crest-ring" style="--len: 352; --delay: 0.3s" cx="120" cy="120" r="56" stroke="#f97316" stroke-opacity="0.45" stroke-width="1"/>
+          <text class="crest-text" fill="#e5e2e1" font-size="11.5" font-weight="800" letter-spacing="2.6">
+            <textPath href="#splashTopArc" startOffset="50%" text-anchor="middle">HOOPS PLANNER</textPath>
+          </text>
+          <!-- Five stars along the bottom arc -->
+          <g fill="#f97316">
+            <polygon class="crest-star" style="--delay: 0.78s" points="120,185 121.6,189.2 126,189.4 122.6,192.2 123.7,196.5 120,194.1 116.3,196.5 117.4,192.2 114,189.4 118.4,189.2"/>
+            <polygon class="crest-star" style="--delay: 0.86s; --o: 0.85" points="96,180 97.3,183.4 100.8,183.6 98.1,185.8 99,189.2 96,187.3 93,189.2 93.9,185.8 91.2,183.6 94.7,183.4"/>
+            <polygon class="crest-star" style="--delay: 0.94s; --o: 0.85" points="144,180 145.3,183.4 148.8,183.6 146.1,185.8 147,189.2 144,187.3 141,189.2 141.9,185.8 139.2,183.6 142.7,183.4"/>
+            <polygon class="crest-star" style="--delay: 1.02s; --o: 0.65" points="75,168 76,170.7 78.8,170.9 76.6,172.7 77.3,175.4 75,173.9 72.7,175.4 73.4,172.7 71.2,170.9 74,170.7"/>
+            <polygon class="crest-star" style="--delay: 1.1s; --o: 0.65" points="165,168 166,170.7 168.8,170.9 166.6,172.7 167.3,175.4 165,173.9 162.7,175.4 163.4,172.7 161.2,170.9 164,170.7"/>
+          </g>
+          <!-- Stylized line-art basketball -->
+          <circle class="crest-ring" style="--len: 240; --delay: 0.46s; --dur: 0.5s" cx="120" cy="120" r="38" fill="#1c1b1b" stroke="#f97316" stroke-width="2"/>
+          <g stroke="#f97316" stroke-width="1.5" fill="none">
+            <line class="crest-seam" x1="120" x2="120" y1="82" y2="158"/>
+            <line class="crest-seam" style="--delay: 0.72s" x1="82" x2="158" y1="120" y2="120"/>
+            <path class="crest-seam" style="--delay: 0.82s" d="M 94,92 C 107,108 107,132 94,148"/>
+            <path class="crest-seam" style="--delay: 0.92s" d="M 146,92 C 133,108 133,132 146,148"/>
+          </g>
+        </svg>
+        <div class="splash-name">HOOPS <em>PLANNER</em></div>
+        <div class="splash-tagline">Game-day crew planning for your club</div>
+      </div>
     </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

@@ -46,16 +46,16 @@ def build_payload(season: Season) -> dict[str, Any]:
           "games": [
             {
               "id": 10, "date": "2025-10-04", "time": "14:00", "court": "1",
-              "half": "1", "game_type": "HOME", "location": "Den Ekkerman",
-              "own_team": {"id": 1, "name": "Vido MSE1"},
-              "opponent": "Tantalus",
+              "half": "1", "game_type": "HOME", "location": "Demo Arena",
+              "own_team": {"id": 1, "name": "Demo MSE1"},
+              "opponent": "San Antonio Spurs",
               "tasks": [
                 {
                   "id": 100, "task_type": "REFEREE", "slot_number": 1,
                   "optional": false, "multiplier": 1.0,
                   "needs_replacement": false,
                   "assignment": {"player_id": 7, "player_name": "Jane Smith",
-                                 "team_id": 3, "team_name": "Vido X14-1"}
+                                 "team_id": 3, "team_name": "Demo X14-1"}
                 }
               ]
             }

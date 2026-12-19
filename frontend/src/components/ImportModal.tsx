@@ -92,8 +92,8 @@ export function ImportModal({ type, onClose, onSuccess }: Props) {
               required
               placeholder={
                 type === "schedule"
-                  ? "date, time, court, home_team, away_team, location, half\n2025-10-01, 14:00, 1, Vido X14-1, BC Roeselare, Den Ekkerman, 1"
-                  : "first_name, last_name, team, is_coach, referee_certification, coached_teams\nJan, Janssens, Vido X14-1, False, NONE,"
+                  ? "date, time, court, home_team, away_team, location, half\n2025-10-01, 14:00, 1, Demo X14-1, Chicago Bulls, Demo Arena, 1"
+                  : "first_name, last_name, team, is_coach, referee_certification, coached_teams\nJan, Janssens, Demo X14-1, False, NONE,"
               }
             />
           </div>

@@ -31,7 +31,7 @@ class Game(models.Model):
         on_delete=models.CASCADE,
         related_name="own_games",
     )
-    opponent = models.CharField(max_length=100)  # e.g. "Achilles '71"
+    opponent = models.CharField(max_length=100)  # e.g. "Boston Celtics"
     game_type = models.CharField(
         max_length=10,
         choices=GameType.choices,
@@ -45,7 +45,7 @@ class Game(models.Model):
     )
     location = models.CharField(
         max_length=100,
-        default="Den Ekkerman",
+        default="Demo Arena",
         help_text="Venue where the game is played.",
     )
     half = models.CharField(

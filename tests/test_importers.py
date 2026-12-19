@@ -14,16 +14,16 @@ from hoops_planner.core.models import (
 from hoops_planner.core.services.importers import import_members, import_schedule
 
 SCHEDULE_CSV = """date,time,court,home_team,away_team
-2025-10-01,14:00,1,Vido X14-1,Achilles '71
-2025-10-01,14:00,2,Vido X10-1,Jumping Giants
-2025-10-01,16:00,1,Vido X14-1,Attacus
+2025-10-01,14:00,1,Demo X14-1,Boston Celtics
+2025-10-01,14:00,2,Demo X10-1,Golden State Warriors
+2025-10-01,16:00,1,Demo X14-1,Milwaukee Bucks
 """
 
 MEMBERS_CSV = """first_name,last_name,team,is_coach,referee_certification
-John,Doe,Vido X14-1,False,F
-Jane,Smith,Vido X14-1,True,NONE
-Coach,Karlos,Vido X14-1,True,SENIOR
-Peter,Jones,Vido X10-1,False,NONE
+John,Doe,Demo X14-1,False,F
+Jane,Smith,Demo X14-1,True,NONE
+Coach,Karlos,Demo X14-1,True,SENIOR
+Peter,Jones,Demo X10-1,False,NONE
 """
 
 
@@ -41,34 +41,34 @@ class TestImportSchedule:
 
     def test_creates_teams(self):
         import_schedule(SCHEDULE_CSV, "2025-2026")
-        assert Team.objects.filter(name="Vido X14-1").exists()
-        assert Team.objects.filter(name="Vido X10-1").exists()
+        assert Team.objects.filter(name="Demo X14-1").exists()
+        assert Team.objects.filter(name="Demo X10-1").exists()
 
     def test_infers_age_category(self):
         import_schedule(SCHEDULE_CSV, "2025-2026")
-        team = Team.objects.get(name="Vido X14-1")
+        team = Team.objects.get(name="Demo X14-1")
         assert team.age_category == Team.AgeCategory.X14
-        team10 = Team.objects.get(name="Vido X10-1")
+        team10 = Team.objects.get(name="Demo X10-1")
         assert team10.age_category == Team.AgeCategory.X10
 
     def test_infers_vse_with_trailing_digit(self):
-        """Team names like 'Vido VSE1' should infer VSE category."""
+        """Team names like 'Demo VSE1' should infer VSE category."""
         csv_text = (
             "date,time,court,home_team,away_team\n"
-            "2025-10-01,14:00,1,Vido VSE1,Opponent\n"
+            "2025-10-01,14:00,1,Demo VSE1,Opponent\n"
         )
         import_schedule(csv_text, "2025-2026")
-        team = Team.objects.get(name="Vido VSE1")
+        team = Team.objects.get(name="Demo VSE1")
         assert team.age_category == Team.AgeCategory.VSE
 
     def test_infers_mse_with_trailing_digit(self):
-        """Team names like 'Vido MSE1' should infer MSE category."""
+        """Team names like 'Demo MSE1' should infer MSE category."""
         csv_text = (
             "date,time,court,home_team,away_team\n"
-            "2025-10-01,14:00,1,Vido MSE1,Opponent\n"
+            "2025-10-01,14:00,1,Demo MSE1,Opponent\n"
         )
         import_schedule(csv_text, "2025-2026")
-        team = Team.objects.get(name="Vido MSE1")
+        team = Team.objects.get(name="Demo MSE1")
         assert team.age_category == Team.AgeCategory.MSE
 
     def test_creates_task_slots(self):
@@ -131,73 +131,78 @@ class TestImportScheduleGameType:
     def test_honors_away_column(self):
         csv_text = (
             "date,time,court,home_team,away_team,game_type\n"
-            "2025-10-01,14:00,1,Vido X14-1,Achilles '71,AWAY\n"
-            "2025-10-01,16:00,1,Vido X10-1,Jumping Giants,HOME\n"
+            "2025-10-01,14:00,1,Demo X14-1,Boston Celtics,AWAY\n"
+            "2025-10-01,16:00,1,Demo X10-1,Golden State Warriors,HOME\n"
         )
         import_schedule(csv_text, "2025-2026")
-        away = Game.objects.get(opponent="Achilles '71")
+        away = Game.objects.get(opponent="Boston Celtics")
         assert away.game_type == Game.GameType.AWAY
-        home = Game.objects.get(opponent="Jumping Giants")
+        home = Game.objects.get(opponent="Golden State Warriors")
         assert home.game_type == Game.GameType.HOME
 
     def test_case_insensitive_game_type(self):
         csv_text = (
             "date,time,court,home_team,away_team,game_type\n"
-            "2025-10-01,14:00,1,Vido X14-1,Achilles '71,away\n"
+            "2025-10-01,14:00,1,Demo X14-1,Boston Celtics,away\n"
         )
         import_schedule(csv_text, "2025-2026")
-        assert Game.objects.get(opponent="Achilles '71").game_type == Game.GameType.AWAY
+        assert (
+            Game.objects.get(opponent="Boston Celtics").game_type == Game.GameType.AWAY
+        )
 
     def test_mixed_rows_with_and_without_game_type(self):
         """Rows shorter than the header must not crash (DictReader pads None)."""
         csv_text = (
             "date,time,court,home_team,away_team,game_type\n"
-            "2025-10-01,14:00,1,Vido X14-1,Achilles '71\n"
-            "2025-10-02,16:00,1,Vido X10-1,Jumping Giants,AWAY\n"
+            "2025-10-01,14:00,1,Demo X14-1,Boston Celtics\n"
+            "2025-10-02,16:00,1,Demo X10-1,Golden State Warriors,AWAY\n"
         )
         import_schedule(csv_text, "2025-2026")
-        assert Game.objects.get(opponent="Achilles '71").game_type == Game.GameType.HOME
         assert (
-            Game.objects.get(opponent="Jumping Giants").game_type == Game.GameType.AWAY
+            Game.objects.get(opponent="Boston Celtics").game_type == Game.GameType.HOME
+        )
+        assert (
+            Game.objects.get(opponent="Golden State Warriors").game_type
+            == Game.GameType.AWAY
         )
 
 
 @pytest.mark.django_db
 class TestImportScheduleLocation:
-    def test_defaults_to_den_ekkerman(self):
-        """Games without a location column should default to Den Ekkerman."""
+    def test_defaults_to_demo_arena(self):
+        """Games without a location column should default to Demo Arena."""
         import_schedule(SCHEDULE_CSV, "2025-2026")
         for game in Game.objects.all():
-            assert game.location == "Den Ekkerman"
+            assert game.location == "Demo Arena"
 
     def test_imports_location_from_csv(self):
         """Games with a location column should use the provided value."""
         csv_text = (
             "date,time,court,home_team,away_team,location\n"
-            "2025-10-01,14:00,1,Vido X14-1,Achilles '71,Den Ekkerman\n"
-            "2025-10-01,16:00,2,Vido X10-1,Jumping Giants,De Kempencampus\n"
+            "2025-10-01,14:00,1,Demo X14-1,Boston Celtics,Demo Arena\n"
+            "2025-10-01,16:00,2,Demo X10-1,Golden State Warriors,Demo Arena Two\n"
         )
         import_schedule(csv_text, "2025-2026")
-        game1 = Game.objects.get(opponent="Achilles '71")
-        game2 = Game.objects.get(opponent="Jumping Giants")
-        assert game1.location == "Den Ekkerman"
-        assert game2.location == "De Kempencampus"
+        game1 = Game.objects.get(opponent="Boston Celtics")
+        game2 = Game.objects.get(opponent="Golden State Warriors")
+        assert game1.location == "Demo Arena"
+        assert game2.location == "Demo Arena Two"
 
     def test_updates_location_on_smart_import(self):
         """Re-importing with a new location should update existing games."""
         import_schedule(SCHEDULE_CSV, "2025-2026")
-        game = Game.objects.get(opponent="Achilles '71")
-        assert game.location == "Den Ekkerman"
+        game = Game.objects.get(opponent="Boston Celtics")
+        assert game.location == "Demo Arena"
 
         csv_text = (
             "date,time,court,home_team,away_team,location\n"
-            "2025-10-01,14:00,1,Vido X14-1,Achilles '71,De Kempencampus\n"
-            "2025-10-01,14:00,2,Vido X10-1,Jumping Giants\n"
-            "2025-10-01,16:00,1,Vido X14-1,Attacus\n"
+            "2025-10-01,14:00,1,Demo X14-1,Boston Celtics,Demo Arena Two\n"
+            "2025-10-01,14:00,2,Demo X10-1,Golden State Warriors\n"
+            "2025-10-01,16:00,1,Demo X14-1,Milwaukee Bucks\n"
         )
         import_schedule(csv_text, "2025-2026")
         game.refresh_from_db()
-        assert game.location == "De Kempencampus"
+        assert game.location == "Demo Arena Two"
 
     def test_smart_update_changes_time(self):
         """Re-importing with a new time updates the game (regression).
@@ -208,14 +213,14 @@ class TestImportScheduleLocation:
         whenever a smart import changed a game's time.
         """
         import_schedule(SCHEDULE_CSV, "2025-2026")
-        game = Game.objects.get(opponent="Achilles '71")
+        game = Game.objects.get(opponent="Boston Celtics")
         assert game.time == dt_time(14, 0)
 
         csv_text = (
             "date,time,court,home_team,away_team\n"
-            "2025-10-01,15:30,1,Vido X14-1,Achilles '71\n"
-            "2025-10-01,14:00,2,Vido X10-1,Jumping Giants\n"
-            "2025-10-01,16:00,1,Vido X14-1,Attacus\n"
+            "2025-10-01,15:30,1,Demo X14-1,Boston Celtics\n"
+            "2025-10-01,14:00,2,Demo X10-1,Golden State Warriors\n"
+            "2025-10-01,16:00,1,Demo X14-1,Milwaukee Bucks\n"
         )
         result = import_schedule(csv_text, "2025-2026")
         assert result["games_created"] == 0
@@ -227,37 +232,41 @@ class TestImportScheduleLocation:
     def test_invalid_game_type_defaults_to_home(self):
         csv_text = (
             "date,time,court,home_team,away_team,game_type\n"
-            "2025-10-01,14:00,1,Vido X14-1,Achilles '71,NEUTRAL\n"
+            "2025-10-01,14:00,1,Demo X14-1,Boston Celtics,NEUTRAL\n"
         )
         import_schedule(csv_text, "2025-2026")
-        assert Game.objects.get(opponent="Achilles '71").game_type == Game.GameType.HOME
+        assert (
+            Game.objects.get(opponent="Boston Celtics").game_type == Game.GameType.HOME
+        )
 
     def test_smart_update_changes_game_type(self):
         csv_text = (
             "date,time,court,home_team,away_team,game_type\n"
-            "2025-10-01,14:00,1,Vido X14-1,Achilles '71,HOME\n"
+            "2025-10-01,14:00,1,Demo X14-1,Boston Celtics,HOME\n"
         )
         import_schedule(csv_text, "2025-2026")
-        game = Game.objects.get(opponent="Achilles '71")
+        game = Game.objects.get(opponent="Boston Celtics")
         assert game.game_type == Game.GameType.HOME
 
         # Re-import the same fixture as an away game — should update, not duplicate
         csv_text_away = (
             "date,time,court,home_team,away_team,game_type\n"
-            "2025-10-01,14:00,1,Vido X14-1,Achilles '71,AWAY\n"
+            "2025-10-01,14:00,1,Demo X14-1,Boston Celtics,AWAY\n"
         )
         result = import_schedule(csv_text_away, "2025-2026")
         assert result["games_created"] == 0
         assert result["games_updated"] == 1
         assert Game.objects.count() == 1
-        assert Game.objects.get(opponent="Achilles '71").game_type == Game.GameType.AWAY
+        assert (
+            Game.objects.get(opponent="Boston Celtics").game_type == Game.GameType.AWAY
+        )
 
     def test_away_and_home_same_teams_distinct(self):
         """An away and a home fixture with the same teams/date are distinct rows."""
         csv_text = (
             "date,time,court,home_team,away_team,game_type\n"
-            "2025-10-01,14:00,1,Vido X14-1,Achilles '71,HOME\n"
-            "2025-10-01,14:00,2,Vido X14-1,Achilles '71,AWAY\n"
+            "2025-10-01,14:00,1,Demo X14-1,Boston Celtics,HOME\n"
+            "2025-10-01,14:00,2,Demo X14-1,Boston Celtics,AWAY\n"
         )
         import_schedule(csv_text, "2025-2026")
         assert Game.objects.count() == 2
@@ -268,7 +277,7 @@ class TestTaskSlotStaffing:
     def test_defaults_create_scorer_timer_two_refs(self):
         csv_text = (
             "date,time,court,home_team,away_team\n"
-            "2025-10-01,14:00,1,Vido X14-1,Achilles '71\n"
+            "2025-10-01,14:00,1,Demo X14-1,Boston Celtics\n"
         )
         import_schedule(csv_text, "2025-2026")
         game = Game.objects.get()
@@ -282,11 +291,11 @@ class TestTaskSlotStaffing:
         assert ("24_SECOND_OPERATOR", 1) not in task_types
 
     def test_settings_drive_referee_count(self):
-        Team.objects.create(name="Vido X14-1", age_category="X14")
-        Team.objects.filter(name="Vido X14-1").update(required_referees=3)
+        Team.objects.create(name="Demo X14-1", age_category="X14")
+        Team.objects.filter(name="Demo X14-1").update(required_referees=3)
         csv_text = (
             "date,time,court,home_team,away_team\n"
-            "2025-10-01,14:00,1,Vido X14-1,Achilles '71\n"
+            "2025-10-01,14:00,1,Demo X14-1,Boston Celtics\n"
         )
         import_schedule(csv_text, "2025-2026")
         game = Game.objects.get()
@@ -294,35 +303,35 @@ class TestTaskSlotStaffing:
         assert ref_slots == 3
 
     def test_settings_enable_24_second_operator(self):
-        Team.objects.create(name="Vido X14-1", age_category="X14")
-        Team.objects.filter(name="Vido X14-1").update(requires_24_second_operator=True)
+        Team.objects.create(name="Demo X14-1", age_category="X14")
+        Team.objects.filter(name="Demo X14-1").update(requires_24_second_operator=True)
         csv_text = (
             "date,time,court,home_team,away_team\n"
-            "2025-10-01,14:00,1,Vido X14-1,Achilles '71\n"
+            "2025-10-01,14:00,1,Demo X14-1,Boston Celtics\n"
         )
         import_schedule(csv_text, "2025-2026")
         game = Game.objects.get()
         assert Task.objects.filter(game=game, task_type="24_SECOND_OPERATOR").exists()
 
     def test_settings_disable_scorer(self):
-        Team.objects.create(name="Vido X14-1", age_category="X14")
-        Team.objects.filter(name="Vido X14-1").update(require_scorer=False)
+        Team.objects.create(name="Demo X14-1", age_category="X14")
+        Team.objects.filter(name="Demo X14-1").update(require_scorer=False)
         csv_text = (
             "date,time,court,home_team,away_team\n"
-            "2025-10-01,14:00,1,Vido X14-1,Achilles '71\n"
+            "2025-10-01,14:00,1,Demo X14-1,Boston Celtics\n"
         )
         import_schedule(csv_text, "2025-2026")
         game = Game.objects.get()
         assert not Task.objects.filter(game=game, task_type="SCORER").exists()
 
     def test_optional_referees_create_marked_optional_slots(self):
-        Team.objects.create(name="Vido X14-1", age_category="X14")
-        Team.objects.filter(name="Vido X14-1").update(
+        Team.objects.create(name="Demo X14-1", age_category="X14")
+        Team.objects.filter(name="Demo X14-1").update(
             required_referees=1, optional_referees=1
         )
         csv_text = (
             "date,time,court,home_team,away_team\n"
-            "2025-10-01,14:00,1,Vido X14-1,Achilles '71\n"
+            "2025-10-01,14:00,1,Demo X14-1,Boston Celtics\n"
         )
         import_schedule(csv_text, "2025-2026")
         game = Game.objects.get()
@@ -354,7 +363,7 @@ class TestImportScheduleReplace:
         # Import a smaller schedule with replace=True
         smaller_csv = (
             "date,time,court,home_team,away_team\n"
-            "2025-10-01,14:00,1,Vido X14-1,Achilles '71\n"
+            "2025-10-01,14:00,1,Demo X14-1,Boston Celtics\n"
         )
         result = import_schedule(smaller_csv, "2025-2026", replace=True)
         assert result["games_created"] == 1
@@ -366,7 +375,7 @@ class TestImportMembersExtended:
     def test_parses_is_exempt(self):
         csv_text = (
             "first_name,last_name,team,is_coach,is_exempt,referee_certification\n"
-            "Board,Member,Vido X14-1,False,True,NONE\n"
+            "Board,Member,Demo X14-1,False,True,NONE\n"
         )
         import_members(csv_text)
         player = Player.objects.get(first_name="Board")
@@ -375,18 +384,18 @@ class TestImportMembersExtended:
     def test_parses_coached_teams(self):
         csv_text = (
             "first_name,last_name,team,is_coach,coached_teams,referee_certification\n"
-            'Coach,Karlos,Vido X14-1,True,"Vido X10-1,Vido X12-1",NONE\n'
+            'Coach,Karlos,Demo X14-1,True,"Demo X10-1,Demo X12-1",NONE\n'
         )
         import_members(csv_text)
         player = Player.objects.get(first_name="Coach")
         coached = {t.name for t in player.coached_teams.all()}
-        assert "Vido X10-1" in coached
-        assert "Vido X12-1" in coached
+        assert "Demo X10-1" in coached
+        assert "Demo X12-1" in coached
 
     def test_invalid_certification_defaults_to_none(self):
         csv_text = (
             "first_name,last_name,team,is_coach,referee_certification\n"
-            "John,Doe,Vido X14-1,False,INVALID\n"
+            "John,Doe,Demo X14-1,False,INVALID\n"
         )
         import_members(csv_text)
         player = Player.objects.get(first_name="John")

@@ -112,7 +112,7 @@ export function Login({ onLogin, brand, initialVerifyToken }: Props) {
     <div className={styles["auth-container"]}>
       <div className={styles["auth-card"]}>
         <div className={styles["auth-header"]}>
-          <img src="/favicon.svg" alt="Hoops Planner" className={styles["auth-logo"]} />
+          <img src="/logo.svg" alt="Hoops Planner" className={styles["auth-logo"]} />
           <h2>Hoops Planner</h2>
           {brand && <p className={styles["auth-subtitle"]}>{brand} — Task Planning</p>}
         </div>

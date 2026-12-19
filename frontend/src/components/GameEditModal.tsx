@@ -20,8 +20,8 @@ export function GameEditModal({ game, seasonId, onClose, onSuccess }: Props) {
   const [date, setDate] = useState(game?.date || "");
   const [time, setTime] = useState(game?.time || "");
   const [court, setCourt] = useState(game?.court || "1");
-  // "Den Ekkerman" mirrors the backend default on models.Game.location.
-  const [location, setLocation] = useState(game?.location || "Den Ekkerman");
+  // "Demo Arena" mirrors the backend default on models.Game.location.
+  const [location, setLocation] = useState(game?.location || "Demo Arena");
   const [half, setHalf] = useState(game?.half || "1");
   const [ownTeamId, setOwnTeamId] = useState(game?.own_team.id || 0);
   const [opponent, setOpponent] = useState(game?.opponent || "");
@@ -182,7 +182,7 @@ export function GameEditModal({ game, seasonId, onClose, onSuccess }: Props) {
                   type="text"
                   value={location}
                   onChange={(e) => setLocation(e.target.value)}
-                  placeholder="Den Ekkerman"
+                  placeholder="Demo Arena"
                 />
               </div>
               <div className="form-group">

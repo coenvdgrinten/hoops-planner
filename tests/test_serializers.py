@@ -71,12 +71,12 @@ class TestTaskAssignmentSerializer:
         """A member of a non-parent team who coaches a parent team is NOT a
         parent for the non-parent team's scorer slot."""
         kid_team = Team.objects.create(
-            name="Vido X12-2",
+            name="Demo X12-2",
             age_category=Team.AgeCategory.X12,
             parent_responsible=True,
         )
         adult_team = Team.objects.create(
-            name="Vido VSE1",
+            name="Demo VSE1",
             age_category=Team.AgeCategory.VSE,
         )
         coach = Player.objects.create(
@@ -105,7 +105,7 @@ class TestTaskAssignmentSerializer:
         """A member of a parent_responsible team IS a parent for that team's
         scorer slot."""
         kid_team = Team.objects.create(
-            name="Vido X12-2",
+            name="Demo X12-2",
             age_category=Team.AgeCategory.X12,
             parent_responsible=True,
         )
@@ -136,25 +136,25 @@ class TestGameSerializer:
         game = Game.objects.create(
             season=season,
             own_team=team_x14,
-            opponent="Achilles '71",
+            opponent="Boston Celtics",
             game_type=Game.GameType.HOME,
             date=dt.date(2025, 10, 1),
             time=dt.time(14, 0),
             court=Game.Court.COURT_1,
-            location="De Kempencampus",
+            location="Demo Arena Two",
         )
         serializer = GameSerializer(game)
-        assert serializer.data["location"] == "De Kempencampus"
+        assert serializer.data["location"] == "Demo Arena Two"
 
-    def test_defaults_location_to_den_ekkerman(self, season, team_x14):
+    def test_defaults_location_to_demo_arena(self, season, team_x14):
         game = Game.objects.create(
             season=season,
             own_team=team_x14,
-            opponent="Achilles '71",
+            opponent="Boston Celtics",
             game_type=Game.GameType.HOME,
             date=dt.date(2025, 10, 1),
             time=dt.time(14, 0),
             court=Game.Court.COURT_1,
         )
         serializer = GameSerializer(game)
-        assert serializer.data["location"] == "Den Ekkerman"
+        assert serializer.data["location"] == "Demo Arena"

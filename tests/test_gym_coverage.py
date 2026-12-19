@@ -10,7 +10,7 @@ from hoops_planner.core.services.gym_coverage import get_gym_coverage
 
 @pytest.fixture
 def team():
-    return Team.objects.create(name="Vido X14-1", age_category="X14")
+    return Team.objects.create(name="Demo X14-1", age_category="X14")
 
 
 @pytest.fixture
@@ -18,7 +18,7 @@ def home_game(season, team):
     return Game.objects.create(
         season=season,
         own_team=team,
-        opponent="Achilles '71",
+        opponent="Boston Celtics",
         game_type=Game.GameType.HOME,
         date=dt.date(2025, 10, 1),
         time=dt.time(14, 0),
@@ -82,8 +82,8 @@ class TestGymCoverageBasic:
         g = result["uncovered_games"][0]
         assert g["date"] == "2025-10-01"
         assert g["time"] == "14:00"
-        assert g["own_team"] == "Vido X14-1"
-        assert g["opponent"] == "Achilles '71"
+        assert g["own_team"] == "Demo X14-1"
+        assert g["opponent"] == "Boston Celtics"
         # Default: 90min game, 30min before, 15min after
         # Required: 13:30 - 15:45
         assert g["required_start"] == "13:30"

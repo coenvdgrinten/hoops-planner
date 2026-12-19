@@ -1,6 +1,6 @@
 # Hoops Planner
 
-Planning app for BC Vido: assigns club members to game-day tasks (referee, scorer, timer, 24-second operator) under eligibility rules, and tracks fairness statistics.
+Planning app for a youth basketball club: assigns club members to game-day tasks (referee, scorer, timer, 24-second operator) under eligibility rules, and tracks fairness statistics.
 
 ## Language
 

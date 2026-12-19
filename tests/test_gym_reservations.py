@@ -377,12 +377,12 @@ class TestSiteConfigGymSettings:
 
     def test_gym_update_preserves_other_fields(self):
         config = SiteConfig.load()
-        config.club_name = "BC Vido"
+        config.club_name = "Demo Basketball Club"
         config.save()
 
         config.gym_game_duration_minutes = 45
         config.save(update_fields=["gym_game_duration_minutes"])
 
         fresh = SiteConfig.load()
-        assert fresh.club_name == "BC Vido"
+        assert fresh.club_name == "Demo Basketball Club"
         assert fresh.gym_game_duration_minutes == 45

@@ -26,14 +26,14 @@ test.describe("Statistics", () => {
     const token = await authenticate(request, page, uniqueName("st-"));
     seasonName = uniqueName("Stats-");
 
-    // Seed a season. The away-day player (Vido X14-Away) gets assigned to a
+    // Seed a season. The away-day player (Demo X14-Away) gets assigned to a
     // neutral HOME game on 2025-10-08 — a date where their own team has no home
     // game, so it counts as an away-day (2x) task. We avoid assigning them to
     // their own travelling team's away game (blocked by domain rules).
     const scheduleCsv =
       "date,time,court,home_team,away_team,game_type\n" +
-      "2025-10-01,14:00,1,Vido X14-Home,Opponent,HOME\n" +
-      "2025-10-08,14:00,1,Vido X14-Neutral,Opponent,HOME";
+      "2025-10-01,14:00,1,Demo X14-Home,Opponent,HOME\n" +
+      "2025-10-08,14:00,1,Demo X14-Neutral,Opponent,HOME";
 
     const schedRes = await request.post(`${API}/seasons/import_schedule/`, {
       headers: { Authorization: `Token ${token}` },
@@ -45,7 +45,7 @@ test.describe("Statistics", () => {
     const playerLast = uniqueName("Player");
     const membersCsv =
       "first_name,last_name,team,is_coach,referee_certification\n" +
-      `Away,${playerLast},Vido X14-Away,False,NONE`;
+      `Away,${playerLast},Demo X14-Away,False,NONE`;
     const memRes = await request.post(`${API}/players/import_members/`, {
       headers: { Authorization: `Token ${token}` },
       data: { csv_text: membersCsv, upsert: true },
@@ -83,7 +83,7 @@ test.describe("Statistics", () => {
       token,
     );
     const player = players.find(
-      (p) => p.team.name === "Vido X14-Away" && p.last_name === playerLast,
+      (p) => p.team.name === "Demo X14-Away" && p.last_name === playerLast,
     )!;
     // Use a SCORER task — the seeded player has no referee certification
     const scorerTask = (tasks as { id: number; task_type: string }[]).find(
