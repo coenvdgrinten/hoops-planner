@@ -6,9 +6,14 @@ on:
   pull_request:
     branches: [main]
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+
 jobs:
   e2e:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
 
     steps:
       - name: Checkout Code
@@ -17,42 +22,89 @@ jobs:
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 
+      # App images are pre-built into the buildx cache before compose starts,
+      # so "compose up --build" becomes a fast cache-hit instead of rebuilding
+      # from scratch. The backend deps layer (uv sync) is cached separately
+      # from source, so source-only PRs skip the expensive dependency install.
+      - name: Pre-build backend image (cached)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          tags: hoops-planner-backend:ci
+          load: true
+          push: false
+          cache-from: type=gha,scope=hoops-backend
+          cache-to: type=gha,mode=max,scope=hoops-backend
+
+      - name: Pre-build frontend image (cached)
+        uses: docker/build-push-action@v6
+        with:
+          context: ./frontend
+          tags: hoops-planner-frontend:ci
+          load: true
+          push: false
+          cache-from: type=gha,scope=hoops-frontend
+          cache-to: type=gha,mode=max,scope=hoops-frontend
+
       - name: Start application with Docker Compose
         run: |
-          docker compose up -d --build
-          # Wait for backend to be ready
+          # Use the pre-built (cached) images instead of letting compose
+          # rebuild them. Compose v2 resolves build: services to image names
+          # <project>-<service>:latest — the "-1" suffix is only for
+          # CONTAINER names, tagging images with it makes --no-build fail
+          # with "no such image" on a fresh runner. The volumes: source
+          # mounts still overlay the working-tree source, so tests run
+          # against the PR's code.
+          docker tag hoops-planner-backend:ci hoops-planner-backend:latest
+          docker tag hoops-planner-frontend:ci hoops-planner-frontend:latest
+          docker compose up -d --no-build
+          # Wait for backend to be ready. Probe /admin/login/ (HTTP 200) —
+          # the root URL 404s, so `curl -sf` against it can never succeed.
           for i in {1..30}; do
-            if curl -sf http://localhost:8001/ > /dev/null 2>&1; then
+            if curl -sf http://localhost:8001/admin/login/ > /dev/null 2>&1; then
               echo "Backend is ready!"
               break
             fi
             echo "Waiting for backend... ($i)"
             sleep 2
           done
+          # Fail fast with the backend's startup logs if it never came up,
+          # instead of letting Playwright fail later with opaque errors.
+          if ! curl -sf http://localhost:8001/admin/login/ > /dev/null 2>&1; then
+            echo "::error::Backend did not become ready within 60s"
+            docker compose logs backend db
+            exit 1
+          fi
 
-      - name: Install pnpm
-        uses: pnpm/action-setup@v4
+      # Prebaked Playwright image: browsers + system libs + node_modules are
+      # baked in, so we skip the "pnpm install + playwright install
+      # --with-deps" steps on every run. Layers are cached in the Actions
+      # cache, so only the dependency layer rebuilds when
+      # package.json/pnpm-lock.yaml change; the base image (with browsers)
+      # is pulled once.
+      # Keep the FROM tag in sync with devDependencies["@playwright/test"]
+      # in frontend/package.json — see frontend/Dockerfile.e2e.
+      - name: Build e2e test image
+        uses: docker/build-push-action@v6
         with:
-          # Keep in sync with "packageManager" in frontend/package.json
-          version: 11.9.0
-          run_install: false
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-
-      - name: Install frontend dependencies
-        working-directory: ./frontend
-        run: pnpm install --frozen-lockfile
-
-      - name: Install Playwright browsers
-        working-directory: ./frontend
-        run: npx playwright install chromium --with-deps
+          context: ./frontend
+          file: ./frontend/Dockerfile.e2e
+          tags: hoops-e2e:ci
+          load: true
+          push: false
+          cache-from: type=gha,scope=e2e-image
+          cache-to: type=gha,mode=max,scope=e2e-image
 
       - name: Run Playwright tests
-        working-directory: ./frontend
-        run: pnpm test:e2e
+        # --network=host so the container reaches the compose-exposed app
+        # (frontend :5173, backend :8001) on the runner host. The repo is
+        # mounted at /work; node_modules from the image are symlinked in.
+        run: |
+          docker run --rm --network=host \
+            -v "$GITHUB_WORKSPACE:/work" \
+            -e CI=true \
+            hoops-e2e:ci \
+            sh -c 'ln -sfn /opt/deps/node_modules /work/frontend/node_modules && cd /work/frontend && pnpm test:e2e'
 
       - name: Upload Playwright report on failure
         uses: actions/upload-artifact@v4

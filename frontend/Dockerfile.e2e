@@ -1,0 +1,24 @@
+# E2E test image for CI (see .github/workflows/e2e.yml).
+#
+# Playwright browsers + system libraries are preinstalled in the base image,
+# and frontend dependencies are baked in below, so CI skips the ~3-minute
+# "playwright install --with-deps" + "pnpm install" steps on every run.
+#
+# IMPORTANT: the FROM tag must stay in sync with
+# devDependencies["@playwright/test"] in package.json — Playwright images are
+# version-locked to the test runner, and a mismatch is a classic flake source.
+FROM mcr.microsoft.com/playwright:v1.61.1-noble
+
+# Dependencies live OUTSIDE /work so CI can bind-mount the repo on top of
+# /work without hiding node_modules. The workflow symlinks them in.
+WORKDIR /opt/deps
+
+# Pin pnpm to the version in frontend/package.json's "packageManager" field.
+RUN npm install -g pnpm@11.9.0
+
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+
+# --ignore-scripts skips Playwright's postinstall browser download: the base
+# image already ships the exact matching browser build. Resulting
+# node_modules ends up at /opt/deps/node_modules (this WORKDIR).
+RUN pnpm install --frozen-lockfile --ignore-scripts

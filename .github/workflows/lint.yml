@@ -6,9 +6,14 @@ on:
   pull_request:
     branches: [main]
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+
 jobs:
   lint:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
 
     steps:
       - name: Checkout Code
@@ -27,4 +32,6 @@ jobs:
         run: uv sync --all-extras --dev --no-install-project
 
       - name: Run Ruff Lint Check
-        run: uv run ruff check src tests
+        # github format renders findings as inline annotations on the PR diff
+        # instead of a wall of text in the job log.
+        run: uv run ruff check src tests --output-format=github
