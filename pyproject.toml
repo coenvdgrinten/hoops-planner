@@ -31,6 +31,7 @@ dev = [
     "ty>=0.0.44",
     "pytest>=8.0",
     "pytest-django>=4.9",
+    "django-stubs>=5.2",
 ]
 
 [tool.ruff]

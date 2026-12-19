@@ -402,6 +402,10 @@ class TestSeasonViewSet:
         assert "END:VCALENDAR" in body
         # Single event for the game
         assert "Vido X14-1 vs Opponent" in body
+        # Event carries a deterministic UID and a UTC timestamp
+        # (14:00 club time, CEST/UTC+2 -> 12:00Z).
+        assert f"UID:game-{game.pk}@hoops-planner" in body
+        assert "DTSTART:20251001T120000Z" in body
         # Public endpoint must NOT expose player names (PII)
         assert "John Doe" not in body
 
@@ -431,6 +435,8 @@ class TestSeasonViewSet:
         assert response.status_code == 200
         body = response.content.decode("utf-8")
         assert "Tafelen (Scorer) Vido X14-1 vs Opponent" in body
+        # Task-specific events key their UID on the task
+        assert f"UID:task-{task.pk}@hoops-planner" in body
         # Filename should include the label
         assert "Tafelen (Scorer)" in response["Content-Disposition"]
 

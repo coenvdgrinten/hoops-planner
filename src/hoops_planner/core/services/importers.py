@@ -137,7 +137,7 @@ def import_schedule(
                 csv_time = game_data["time"]
                 db_time = game.time.strftime("%H:%M")
                 if db_time != csv_time:
-                    game.time = datetime.datetime.strptime(csv_time, "%H:%M").time()  # type: ignore[assignment]
+                    game.time = datetime.strptime(csv_time, "%H:%M").time()
                     changed = True
                 if changed:
                     game.save(update_fields=list(updatable) + ["time"])

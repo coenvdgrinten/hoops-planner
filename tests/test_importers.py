@@ -1,5 +1,7 @@
 """Tests for CSV import logic."""
 
+from datetime import time as dt_time
+
 import pytest
 
 from hoops_planner.core.models import (
@@ -196,6 +198,31 @@ class TestImportScheduleLocation:
         import_schedule(csv_text, "2025-2026")
         game.refresh_from_db()
         assert game.location == "De Kempencampus"
+
+    def test_smart_update_changes_time(self):
+        """Re-importing with a new time updates the game (regression).
+
+        Regression test for ``datetime.datetime.strptime`` (AttributeError):
+        the module imports the ``datetime`` class directly, so the parse
+        call must be ``datetime.strptime``, and the old code crashed here
+        whenever a smart import changed a game's time.
+        """
+        import_schedule(SCHEDULE_CSV, "2025-2026")
+        game = Game.objects.get(opponent="Achilles '71")
+        assert game.time == dt_time(14, 0)
+
+        csv_text = (
+            "date,time,court,home_team,away_team\n"
+            "2025-10-01,15:30,1,Vido X14-1,Achilles '71\n"
+            "2025-10-01,14:00,2,Vido X10-1,Jumping Giants\n"
+            "2025-10-01,16:00,1,Vido X14-1,Attacus\n"
+        )
+        result = import_schedule(csv_text, "2025-2026")
+        assert result["games_created"] == 0
+        assert result["games_updated"] == 1
+        assert Game.objects.count() == 3
+        game.refresh_from_db()
+        assert game.time == dt_time(15, 30)
 
     def test_invalid_game_type_defaults_to_home(self):
         csv_text = (
